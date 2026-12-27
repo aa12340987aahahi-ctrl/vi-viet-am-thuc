@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vị Việt & Ẩm Thực - Bản Đồ Du Lịch & Đặc Sản</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Leaflet CSS & JS for Interactive Map (using vi_do, kinh_do) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="landing.css">
+    <link rel="stylesheet" href="features.css">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            background-color: #f4f8fc;
+        }
+        #map {
+            height: 460px;
+            width: 100%;
+            border-radius: 0.75rem;
+            z-index: 1;
+        }
+        .tab-active {
+            border-bottom: 3px solid #0066CC;
+            color: #0066CC;
+            font-weight: 700;
+        }
+        .quiz-result-place div { min-width: 0; }
+        .quiz-result-link,
+        .quiz-result-food,
+        .quiz-result-restaurant {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            margin-top: 5px;
+            border: 0;
+            border-radius: 8px;
+            padding: 5px 9px;
+            background: #EFF6FF;
+            color: #0066CC;
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .quiz-result-food,
+        .quiz-result-restaurant { margin: 0; }
+        .quiz-result-food { background: #E0F2FE; color: #0369A1; }
+        .quiz-result-restaurant { background: #EEF2FF; color: #3730A3; }
+        .quiz-result-link:hover,
+        .quiz-result-food:hover,
+        .quiz-result-restaurant:hover { filter: brightness(.95); }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- MÀN HÌNH MỞ ĐẦU (LANDING) -->
+    <section id="landing-screen" class="landing-screen" aria-label="Màn hình mở đầu">
+        <div class="landing-media">
+            <div class="landing-fallback"></div>
+            <video id="landing-video" autoplay muted loop playsinline aria-hidden="true"></video>
+        </div>
+        <div class="landing-overlay"></div>
+
+        <header class="landing-header">
+            <div class="landing-brand">
+                <div class="landing-logo"><img src="assets/logo.png" alt="Logo Vị Việt Ẩm Thực"></div>
+                <div class="brand-lockup brand-lockup-dark">
+                    <span class="brand-title">Vị Việt</span>
+                    <span class="brand-sub">ẨM THỰC</span>
+                </div>
+            </div>
+            <div class="landing-auth-actions">
+                <button type="button" class="landing-btn secondary" data-auth="login" onclick="openAuthModal('login')">Đăng nhập</button>
+                <button type="button" class="landing-btn primary" data-auth="register" onclick="openAuthModal('register')">Đăng ký</button>
+            </div>
+        </header>
+
+        <div class="landing-hero">
+            <div class="landing-tagline">Hệ thống Tra cứu Du lịch &amp; Đặc sản Việt Nam</div>
+            <h2 class="landing-highlight">Khám phá địa danh và ẩm thực miền Bắc</h2>
+            <p class="landing-description">Khám phá những vùng đất mới cùng tinh hoa ẩm thực, lịch trình thông minh và bản đồ tọa độ chuẩn xác qua từng hành trình</p>
+            <div class="landing-hero-actions">
+                <button type="button" class="landing-btn primary landing-explore" id="landing-explore" onclick="enterWebsite()">Khám phá ngay</button>
+            </div>
+            <div class="landing-kicker">Địa danh • Đặc sản • Lịch trình gợi ý • Đánh giá cộng đồng</div>
+        </div>
+    </section>
+
+    <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
+    <div id="auth-modal" class="auth-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <div class="auth-card">
+            <div class="auth-card-header">
+                <div>
+                    <h3 id="auth-title">Đăng nhập</h3>
+                    <p id="auth-subtitle">Chào mừng bạn trở lại Vị Việt &amp; Ẩm Thực</p>
+                </div>
+                <button type="button" id="auth-close" class="auth-close" aria-label="Đóng" onclick="closeAuthModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="auth-form" class="auth-form" data-mode="login" novalidate onsubmit="submitAuth(event)">
+                <div id="username-field" class="auth-field" hidden>
+                    <label for="auth-username">Tên đăng nhập</label>
+                    <input id="auth-username" name="username" autocomplete="username" placeholder="3–30 ký tự">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-email">Email <span id="login-email-label">hoặc tên đăng nhập</span></label>
+                    <input id="auth-email" name="email" type="text" autocomplete="email" placeholder="vidu@email.com">
+                </div>
+                <div class="auth-field">
+                    <label for="auth-password">Mật khẩu</label>
+                    <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Tối thiểu 8 ký tự">
+                </div>
+                <div id="confirm-field" class="auth-field" hidden>
+                    <label for="auth-confirm">Nhập lại mật khẩu</label>
+                    <input id="auth-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
+                </div>
+                <p id="auth-error" class="auth-error" role="alert"></p>
+                <button id="auth-submit" type="submit" class="landing-btn primary auth-submit">Đăng nhập</button>
+                <p id="auth-switch-text" class="auth-switch">Chưa có tài khoản? <button type="button" data-switch="register">Đăng ký</button></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- HEADER / NAVBAR -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm border-b border-sky-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+                <button type="button" id="main-logo-home" class="brand-home-btn" onclick="showLanding()" aria-label="Quay về màn hình mở đầu">
+                    <img src="assets/logo.png" alt="Logo Vị Việt Ẩm Thực" class="brand-home-icon">
+                    <div class="brand-lockup brand-lockup-light">
+                        <span class="brand-title">Vị Việt</span>
+                        <span class="brand-sub">ẨM THỰC</span>
+                    </div>
+                </button>
+                <span class="hidden sm:inline-block border-l border-slate-200 pl-3.5 text-xs font-medium text-slate-500">
+                    Hệ thống Tra cứu Du lịch &amp; Đặc sản Việt Nam
+                </span>
+            </div>
+
+            <!-- Quick Stats Badge -->
+            <div class="flex items-center gap-4">
+                <div class="hidden lg:flex items-center space-x-5 text-sm text-slate-600">
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-map-location-dot text-[#0066CC]"></i>
+                        <span><strong id="stat-provinces" class="text-[#072742]">25</strong> Tỉnh thành</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-mountain-sun text-sky-600"></i>
+                        <span><strong id="stat-places" class="text-[#072742]">129</strong> Địa điểm</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-utensils text-cyan-600"></i>
+                        <span><strong id="stat-foods" class="text-[#072742]">199</strong> Đặc sản</span>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <i class="fa-solid fa-store text-indigo-600"></i>
+                        <span><strong id="stat-restaurants" class="text-[#072742]">219</strong> Quán ăn</span>
+                    </div>
+                </div>
+
+                <div id="main-auth-actions" class="main-auth-actions" aria-label="Tài khoản">
+                    <button type="button" id="main-login" class="main-auth-btn login">Đăng nhập</button>
+                    <button type="button" id="main-register" class="main-auth-btn register">Đăng ký</button>
+
+                    <div id="main-account" class="main-account-wrap hidden">
+                        <button type="button" id="main-avatar" class="main-avatar" aria-label="Menu tài khoản">
+                            <i class="fa-solid fa-user"></i>
+                        </button>
+                        <div id="main-account-menu" class="main-account-menu is-hidden">
+                            <div class="main-account-user">
+                                <strong id="main-username">Người dùng</strong>
+                                <span id="main-role">User</span>
+                            </div>
+                            <button type="button" class="main-menu-item" id="main-profile" onclick="openProfile()"><i class="fa-solid fa-id-card"></i>Trang cá nhân</button>
+                            <button type="button" class="main-menu-item" id="main-favorites" onclick="openFavorites()"><i class="fa-solid fa-heart"></i>Yêu thích</button>
+                            <button type="button" class="main-menu-item" id="main-admin" hidden><i class="fa-solid fa-sliders"></i>Quản trị CMS</button>
+                            <button type="button" class="main-menu-item logout" id="main-logout"><i class="fa-solid fa-right-from-bracket"></i>Đăng xuất</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- GỢI Ý NỔI BẬT -->
+        <section id="featured-section" class="mb-6 bg-gradient-to-r from-[#072742] via-[#0B4F8C] to-[#0284C7] rounded-2xl p-5 text-white shadow-md shadow-sky-900/10">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-sky-200">
+                        <i class="fa-solid fa-sparkles"></i> Gợi ý nổi bật hôm nay
+                    </span>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">Hành trình &amp; điểm đến được yêu thích</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="switchTab('itineraries')" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold backdrop-blur-sm transition">
+                        <i class="fa-solid fa-route mr-1.5"></i>Xem tất cả lịch trình mẫu
+                    </button>
+                    <button type="button" onclick="openTripQuiz()" class="px-3.5 py-2 rounded-xl bg-white text-[#0066CC] hover:bg-sky-50 text-xs font-extrabold shadow-sm transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Tạo lịch trình riêng
+                    </button>
+                </div>
+            </div>
+            <div id="featured-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+        </section>
+
+        <!-- FILTER & SEARCH BAR (CÓ LỌC THEO NGÂN SÁCH) -->
+        <section class="bg-white p-4 rounded-2xl shadow-sm border border-sky-100 mb-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Vùng miền</label>
+                    <select id="filter-region" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0066CC]">
+                        <option value="ALL">Tất cả vùng miền</option>
+                        <option value="Tây Bắc Bộ">Tây Bắc Bộ</option>
+                        <option value="Trung du và miền núi Bắc Bộ">Trung du &amp; Miền núi Bắc Bộ</option>
+                        <option value="Đồng bằng sông Hồng">Đồng bằng sông Hồng</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Tỉnh / Thành phố</label>
+                    <select id="filter-province" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0066CC]">
+                        <option value="ALL">Tất cả tỉnh thành</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Ngân sách / Mức giá</label>
+                    <select id="filter-budget" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0066CC]">
+                        <option value="ALL">Tất cả ngân sách</option>
+                        <option value="FREE">Miễn phí</option>
+                        <option value="UNDER_100">Dưới 100.000đ</option>
+                        <option value="100_500">100.000đ – 500.000đ</option>
+                        <option value="500_2M">500.000đ – 2.000.000đ</option>
+                        <option value="OVER_2M">Trên 2.000.000đ</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Tìm kiếm nhanh</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                        <input type="text" id="search-input" placeholder="Tên địa điểm, món ăn, quán ăn..."
+                               class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#0066CC]">
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <button id="btn-reset" class="w-full bg-sky-50 hover:bg-sky-100 text-[#0066CC] font-semibold py-2.5 px-4 rounded-xl text-sm transition flex items-center justify-center gap-2 border border-sky-200">
+                        <i class="fa-solid fa-rotate-right"></i> Đặt lại
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROVINCE INFO BANNER -->
+        <section id="province-banner" class="hidden bg-gradient-to-r from-[#072742] via-[#0B4F8C] to-[#0066CC] text-white rounded-2xl p-6 mb-6 shadow-md relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row gap-6 items-center">
+                <img id="prov-img" src="" alt="Ảnh tỉnh" class="w-full md:w-48 h-32 object-cover rounded-xl shadow-md border-2 border-white/30 bg-sky-900">
+                <div class="flex-1">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span id="prov-region" class="px-2.5 py-0.5 bg-white/20 rounded-full text-xs font-medium backdrop-blur-sm">Vùng miền</span>
+                    </div>
+                    <h2 id="prov-name" class="text-2xl font-bold mb-2">Tên Tỉnh Thành</h2>
+                    <p id="prov-desc" class="text-sm text-sky-50 leading-relaxed">Mô tả chung về tỉnh thành...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- NAVIGATION TABS -->
+        <div class="bg-white rounded-t-2xl border border-b border-sky-100 px-6 flex space-x-7 overflow-x-auto">
+            <button onclick="switchTab('places')" id="tab-places" class="py-4 text-sm font-medium tab-active whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-mountain-sun"></i> Địa điểm du lịch (<span id="count-places">0</span>)
+            </button>
+            <button onclick="switchTab('foods')" id="tab-foods" class="py-4 text-sm font-medium text-slate-500 hover:text-[#0066CC] whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-bowl-rice"></i> Đặc sản ẩm thực (<span id="count-foods">0</span>)
+            </button>
+            <button onclick="switchTab('restaurants')" id="tab-restaurants" class="py-4 text-sm font-medium text-slate-500 hover:text-[#0066CC] whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-utensils"></i> Quán ăn &amp; Trải nghiệm (<span id="count-restaurants">0</span>)
+            </button>
+            <button onclick="switchTab('itineraries')" id="tab-itineraries" class="py-4 text-sm font-medium text-slate-500 hover:text-[#0066CC] whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-route"></i> Lịch trình gợi ý (<span id="count-itineraries">0</span>)
+            </button>
+            <button onclick="switchTab('map')" id="tab-map" class="py-4 text-sm font-medium text-slate-500 hover:text-[#0066CC] whitespace-nowrap flex items-center gap-2">
+                <i class="fa-solid fa-map-pin"></i> Bản đồ tọa độ (GPS)
+            </button>
+        </div>
+
+        <!-- TAB CONTENTS -->
+        <div class="bg-white rounded-b-2xl shadow-sm border border-t-0 border-sky-100 p-6 min-h-[400px]">
+
+            <!-- TAB 1: ĐỊA ĐIỂM DU LỊCH -->
+            <div id="view-places" class="space-y-4">
+                <div class="flex flex-wrap gap-2 mb-4" id="place-style-filters"></div>
+                <div id="places-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- TAB 2: ĐẶC SẢN ẨM THỰC -->
+            <div id="view-foods" class="hidden space-y-4">
+                <div class="flex flex-wrap gap-2 mb-4" id="food-category-filters"></div>
+                <div id="foods-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+
+            <!-- TAB 3: QUÁN ĂN -->
+            <div id="view-restaurants" class="hidden space-y-4">
+                <div id="restaurants-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- TAB 4: LỊCH TRÌNH GỢI Ý (MẪU + QUIZ) -->
+            <div id="view-itineraries" class="hidden space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-sky-50 border border-sky-100 rounded-xl p-4">
+                    <div>
+                        <h3 class="font-bold text-[#072742] text-sm">Lịch trình mẫu tuyển chọn bởi biên tập viên</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Xem chi tiết cung đường, chi phí dự kiến, đánh giá hoặc tự tạo lịch trình theo sở thích bằng Quiz.</p>
+                    </div>
+                    <button type="button" onclick="openTripQuiz()" class="px-4 py-2 rounded-xl bg-[#0066CC] hover:bg-[#0052A3] text-white text-xs font-bold shadow-sm transition">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i>Mở Quiz tạo lịch trình
+                    </button>
+                </div>
+                <div id="itineraries-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </div>
+
+            <!-- TAB 5: BẢN ĐỒ TỌA ĐỘ -->
+            <div id="view-map" class="hidden">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                    <p class="text-sm text-slate-600">
+                        Hiển thị trực quan tọa độ GPS của các <strong>Địa điểm du lịch</strong> và <strong>Quán ăn đặc sản</strong> đang được lọc. Bấm vào điểm ghim để xem nhanh &amp; chỉ đường Google Maps.
+                    </p>
+                    <div class="flex items-center gap-4 text-xs font-medium">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-[#0066CC] inline-block"></span> Địa điểm du lịch</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-cyan-500 inline-block"></span> Quán ăn đặc sản</span>
+                    </div>
+                </div>
+                <div id="map"></div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODAL CHI TIẾT -->
+    <div id="detail-modal" class="fixed inset-0 bg-[#072742]/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl">
+            <div class="px-6 py-4 border-b border-sky-100 flex items-center justify-between bg-sky-50/70">
+                <h3 id="modal-title" class="text-lg font-bold text-[#072742] pr-3">Chi tiết</h3>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span id="modal-fav-holder"></span>
+                    <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white text-slate-500 hover:text-[#0066CC] flex items-center justify-center shadow-sm" aria-label="Đóng">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="modal-body" class="p-6 overflow-y-auto space-y-4 text-sm leading-relaxed text-slate-600"></div>
+        </div>
+    </div>
+
+    <script src="favorites.js"></script>
+    <script>
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function norm(value) {
+            return String(value ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+        }
+
+        function resolveImageUrl(link, fallbackText) {
+            if (!link) return `https://placehold.co/600x400/e0f2fe/0369a1?text=${encodeURIComponent(fallbackText)}`;
+            if (link.includes('drive.google.com')) {
+                const match = link.match(/\/d\/([a-zA-Z0-9_-]+)/) || link.match(/id=([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w800`;
+                }
+            }
+            if (!link.startsWith('http')) {
+                return `https://placehold.co/600x400/e0f2fe/0369a1?text=${encodeURIComponent(fallbackText)}`;
+            }
+            return link;
+        }
+
+        function parsePriceVnd(rawText) {
+            if (rawText === null || rawText === undefined) return null;
+            if (typeof rawText === 'number' && Number.isFinite(rawText)) return rawText;
+            const text = String(rawText).trim();
+            if (!text) return null;
+            if (/miễn phí|mien phi|free/i.test(text) && !/\d{2,}/.test(text)) return 0;
+            const matches = text.match(/\d[\d.,]*/g);
+            if (!matches) return /miễn phí|mien phi/i.test(text) ? 0 : null;
+            const nums = matches.map(token => {
+                const digits = token.replace(/[.,]/g, '');
+                let n = Number(digits);
+                if (n > 0 && n < 1000 && /k\b/i.test(text)) n *= 1000;
+                return n;
+            }).filter(n => Number.isFinite(n) && n >= 1000);
+            if (nums.length) return Math.min(...nums);
+            return /miễn phí|mien phi/i.test(text) ? 0 : null;
+        }
+
+        function matchesBudget(priceVnd, budgetFilter) {
+            if (budgetFilter === 'ALL') return true;
+            if (priceVnd === null) return false;
+            if (budgetFilter === 'FREE') return priceVnd === 0;
+            if (budgetFilter === 'UNDER_100') return priceVnd > 0 && priceVnd < 100000;
+            if (budgetFilter === '100_500') return priceVnd >= 100000 && priceVnd <= 500000;
+            if (budgetFilter === '500_2M') return priceVnd > 500000 && priceVnd <= 2000000;
+            if (budgetFilter === 'OVER_2M') return priceVnd > 2000000;
+            return true;
+        }
+
+        let DB = {
+            tinh_thanh: [],
+            dia_diem_du_lich: [],
+            dac_san_am_thuc: [],
+            quan_an: [],
+            mon_an_quan_an: [],
+            sample_itineraries: [],
+            rating_summary: {}
+        };
+
+        async function loadDatabase() {
+            try {
+                const response = await fetch('/api/data');
+                if (!response.ok) throw new Error('Lỗi kết nối API');
+                DB = await response.json();
+                DB.sample_itineraries = DB.sample_itineraries || [];
+                DB.rating_summary = DB.rating_summary || {};
+
+                document.getElementById('stat-provinces').textContent = DB.tinh_thanh.length;
+                document.getElementById('stat-places').textContent = DB.dia_diem_du_lich.length;
+                document.getElementById('stat-foods').textContent = DB.dac_san_am_thuc.length;
+                document.getElementById('stat-restaurants').textContent = DB.quan_an.length;
+
+                populateProvinceSelect();
+                populateQuickFilters();
+                populateTripQuiz();
+                renderFeaturedSection();
+                updateUI();
+            } catch (err) {
+                console.error(err);
+                showToast('Không tải được dữ liệu từ máy chủ. Hãy chạy MO_WEB.bat hoặc npm start!', 'error');
+            }
+        }
+
+        let currentTab = 'places';
+        let selectedRegion = 'ALL';
+        let selectedProvince = 'ALL';
+        let selectedBudget = 'ALL';
+        let selectedPlaceStyle = 'ALL';
+        let selectedFoodCategory = 'ALL';
+        let searchQuery = '';
+        let mapInstance = null;
+        let mapMarkers = [];
+        let tripDetailReturnState = null;
+        let tripSuggestionVariant = 0;
+
+        function getStoredUser() {
+            try { return JSON.parse(sessionStorage.getItem('vi-viet-user')); }
+            catch (error) { return null; }
+        }
+
+        function updateMainHeaderAuth() {
+            const user = getStoredUser();
+            const loginButton = document.getElementById('main-login');
+            const registerButton = document.getElementById('main-register');
+            const account = document.getElementById('main-account');
+
+            const avatarBtn = document.getElementById('main-avatar');
+            if (user && user.username) {
+                loginButton.classList.add('hidden');
+                registerButton.classList.add('hidden');
+                account.classList.remove('hidden');
+                const shownName = user.display_name || user.username;
+                document.getElementById('main-username').textContent = shownName;
+                document.getElementById('main-role').textContent = `@${user.username} • ${user.role || 'User'}`;
+                document.getElementById('main-admin').hidden = (user.role !== 'Admin');
+                if (avatarBtn) {
+                    avatarBtn.innerHTML = user.avatar_url
+                        ? `<img src="${esc(user.avatar_url)}" alt="${esc(shownName)}" class="main-avatar-img">`
+                        : '<i class="fa-solid fa-user"></i>';
+                }
+            } else {
+                loginButton.classList.remove('hidden');
+                registerButton.classList.remove('hidden');
+                account.classList.add('hidden');
+                document.getElementById('main-account-menu').classList.add('is-hidden');
+                document.getElementById('main-admin').hidden = true;
+                if (avatarBtn) avatarBtn.innerHTML = '<i class="fa-solid fa-user"></i>';
+            }
+            window.onAuthStateChanged?.(user);
+        }
+
+        window.updateMainHeaderAuth = updateMainHeaderAuth;
+
+        async function init() {
+            await loadDatabase();
+            updateMainHeaderAuth();
+            syncSession();
+
+            document.getElementById('filter-region').addEventListener('change', (e) => {
+                selectedRegion = e.target.value;
+                selectedProvince = 'ALL';
+                populateProvinceSelect();
+                updateUI();
+            });
+
+            document.getElementById('filter-province').addEventListener('change', (e) => {
+                selectedProvince = e.target.value;
+                updateUI();
+            });
+
+            document.getElementById('filter-budget').addEventListener('change', (e) => {
+                selectedBudget = e.target.value;
+                updateUI();
+            });
+
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim();
+                updateUI();
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                selectedRegion = 'ALL';
+                selectedProvince = 'ALL';
+                selectedBudget = 'ALL';
+                selectedPlaceStyle = 'ALL';
+                selectedFoodCategory = 'ALL';
+                searchQuery = '';
+                document.getElementById('filter-region').value = 'ALL';
+                document.getElementById('filter-budget').value = 'ALL';
+                document.getElementById('search-input').value = '';
+                populateProvinceSelect();
+                populateQuickFilters();
+                updateUI();
+            });
+
+            document.getElementById('main-login').addEventListener('click', () => openAuthModal('login'));
+            document.getElementById('main-register').addEventListener('click', () => openAuthModal('register'));
+            document.getElementById('main-avatar').addEventListener('click', () => {
+                document.getElementById('main-account-menu').classList.toggle('is-hidden');
+            });
+            document.getElementById('main-logout').addEventListener('click', () => {
+                clearSession();
+                closeAdminPanel();
+                document.getElementById('main-account-menu').classList.add('is-hidden');
+                updateMainHeaderAuth();
+            });
+            document.getElementById('main-admin').addEventListener('click', openAdminPanel);
+            document.addEventListener('click', (event) => {
+                const accountWrap = document.querySelector('.main-account-wrap');
+                if (accountWrap && !accountWrap.contains(event.target)) {
+                    document.getElementById('main-account-menu').classList.add('is-hidden');
+                }
+            });
+            document.getElementById('detail-modal').addEventListener('click', (event) => {
+                if (event.target.id === 'detail-modal') closeModal();
+            });
+
+            // Hỗ trợ mở trực tiếp đường dẫn trang cá nhân dạng #user-<id>
+            const handleProfileHash = () => {
+                const match = /^#user-(\d+)$/.exec(location.hash || '');
+                if (match) {
+                    window.enterWebsite?.();
+                    openUserProfile(Number(match[1]), false);
+                }
+            };
+            window.addEventListener('hashchange', handleProfileHash);
+            handleProfileHash();
+        }
+
+        function populateProvinceSelect() {
+            const select = document.getElementById('filter-province');
+            const filteredProvs = DB.tinh_thanh.filter(p => {
+                if (selectedRegion === 'ALL') return true;
+                return p.vung_mien && p.vung_mien.includes(selectedRegion);
+            });
+            select.innerHTML = `<option value="ALL">Tất cả tỉnh thành (${filteredProvs.length})</option>`;
+            filteredProvs.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p.id_tinh;
+                opt.textContent = p.ten_tinh;
+                select.appendChild(opt);
+            });
+            select.value = selectedProvince;
+        }
+
+        function populateQuickFilters() {
+            const placeGroups = [
+                ['ALL', 'Tất cả phong cách'],
+                ['Lịch sử', 'Lịch sử – Di tích'],
+                ['Thiên nhiên', 'Thiên nhiên – Thắng cảnh'],
+                ['Tâm linh', 'Văn hóa – Tâm linh'],
+                ['Mạo hiểm', 'Leo núi – Mạo hiểm'],
+                ['Cộng đồng', 'Du lịch cộng đồng']
+            ];
+            document.getElementById('place-style-filters').innerHTML = placeGroups.map(([key, label]) => `
+                <button type="button" class="quick-chip ${selectedPlaceStyle === key ? 'is-active' : ''}" onclick="setPlaceStyleFilter('${key}')">${label}</button>
+            `).join('');
+
+            const foodGroups = [
+                ['ALL', 'Tất cả phân loại'],
+                ['Món mặn', 'Món mặn'],
+                ['Món nước', 'Món nước / Bún / Phở'],
+                ['Bánh', 'Bánh & Xôi'],
+                ['Quà', 'Đặc sản làm quà'],
+                ['Hải sản', 'Hải sản / Cá']
+            ];
+            document.getElementById('food-category-filters').innerHTML = foodGroups.map(([key, label]) => `
+                <button type="button" class="quick-chip ${selectedFoodCategory === key ? 'is-active' : ''}" onclick="setFoodCategoryFilter('${key}')">${label}</button>
+            `).join('');
+        }
+
+        function setPlaceStyleFilter(key) {
+            selectedPlaceStyle = key;
+            populateQuickFilters();
+            updateUI();
+        }
+
+        function setFoodCategoryFilter(key) {
+            selectedFoodCategory = key;
+            populateQuickFilters();
+            updateUI();
+        }
+
+        function getProvinceName(id_tinh) {
+            const p = DB.tinh_thanh.find(x => x.id_tinh == id_tinh);
+            return p ? p.ten_tinh : 'Miền Bắc';
+        }
+
+        function renderFeaturedSection() {
+            const container = document.getElementById('featured-grid');
+            if (!container) return;
+            const featuredTrips = (DB.sample_itineraries || []).filter(i => i.is_featured).slice(0, 2);
+            const highlightPlace = DB.dia_diem_du_lich.find(p => p.id_dia_diem === 2501) || DB.dia_diem_du_lich[0];
+
+            const cards = featuredTrips.map(t => `
+                <div onclick="openSampleItineraryModal(${t.id})" class="bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl p-3.5 cursor-pointer transition backdrop-blur-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-sky-200 mb-1">
+                            <span><i class="fa-solid fa-route mr-1"></i>Lịch trình mẫu</span>
+                            <span class="font-bold text-white">${esc(t.budget_label)}</span>
+                        </div>
+                        <h3 class="font-bold text-white text-sm line-clamp-1">${esc(t.title)}</h3>
+                        <p class="text-xs text-sky-100/90 line-clamp-2 mt-1">${esc(t.description || '')}</p>
+                    </div>
+                    <div class="mt-2.5 text-[11px] text-sky-200 flex items-center justify-between">
+                        <span><i class="fa-regular fa-calendar mr-1"></i>${esc(t.duration)}</span>
+                        <span class="font-semibold text-white">Xem ngay →</span>
+                    </div>
+                </div>`);
+
+            if (highlightPlace) {
+                cards.push(`
+                    <div onclick="openPlaceModal(${highlightPlace.id_dia_diem})" class="bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl p-3.5 cursor-pointer transition backdrop-blur-sm flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 text-[11px] text-sky-200 mb-1">
+                                <span><i class="fa-solid fa-star text-amber-300 mr-1"></i>Điểm đến nổi bật</span>
+                                <span class="font-bold text-white">${esc(highlightPlace.gia_ve || 'Miễn phí')}</span>
+                            </div>
+                            <h3 class="font-bold text-white text-sm line-clamp-1">${esc(highlightPlace.ten_dia_diem)}</h3>
+                            <p class="text-xs text-sky-100/90 line-clamp-2 mt-1">${esc(highlightPlace.mo_ta_chi_tiet || '')}</p>
+                        </div>
+                        <div class="mt-2.5 text-[11px] text-sky-200 flex items-center justify-between">
+                            <span><i class="fa-solid fa-location-dot mr-1"></i>${esc(getProvinceName(highlightPlace.id_tinh))}</span>
+                            <span class="font-semibold text-white">Khám phá →</span>
+                        </div>
+                    </div>`);
+            }
+            container.innerHTML = cards.join('');
+        }
+
+        function updateUI() {
+            const banner = document.getElementById('province-banner');
+            if (selectedProvince !== 'ALL') {
+                const prov = DB.tinh_thanh.find(p => p.id_tinh == selectedProvince);
+                if (prov) {
+                    banner.classList.remove('hidden');
+                    document.getElementById('prov-name').textContent = prov.ten_tinh;
+                    document.getElementById('prov-region').textContent = prov.vung_mien || 'Việt Nam';
+                    document.getElementById('prov-desc').textContent = prov.mo_ta_chung || 'Chưa có mô tả chi tiết.';
+                    const imgEl = document.getElementById('prov-img');
+                    imgEl.src = resolveImageUrl(prov.link_anh_dai_dien, prov.ten_tinh);
+                    imgEl.onerror = () => { imgEl.src = `https://placehold.co/600x400/0b4f8c/ffffff?text=${encodeURIComponent(prov.ten_tinh)}`; };
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const validProvIds = DB.tinh_thanh
+                .filter(p => selectedRegion === 'ALL' || (p.vung_mien && p.vung_mien.includes(selectedRegion)))
+                .map(p => p.id_tinh);
+
+            const q = norm(searchQuery);
+            const styleKw = norm(selectedPlaceStyle);
+            const foodCatKw = norm(selectedFoodCategory);
+
+            const filteredPlaces = DB.dia_diem_du_lich.filter(item => {
+                if (selectedProvince !== 'ALL' && item.id_tinh != selectedProvince) return false;
+                if (selectedProvince === 'ALL' && !validProvIds.includes(item.id_tinh)) return false;
+                if (selectedPlaceStyle !== 'ALL' && !norm(`${item.nhom_phong_cach || ''} ${item.mo_ta_chi_tiet || ''}`).includes(styleKw)) return false;
+                if (!matchesBudget(parsePriceVnd(item.gia_ve), selectedBudget)) return false;
+                if (q) {
+                    return norm(`${item.ten_dia_diem} ${item.dia_chi_cu_the || ''} ${item.nhom_phong_cach || ''} ${getProvinceName(item.id_tinh)}`).includes(q);
+                }
+                return true;
+            });
+
+            const filteredFoods = DB.dac_san_am_thuc.filter(item => {
+                if (selectedProvince !== 'ALL' && item.id_tinh != selectedProvince) return false;
+                if (selectedProvince === 'ALL' && !validProvIds.includes(item.id_tinh)) return false;
+                if (selectedFoodCategory !== 'ALL' && !norm(`${item.nhom_phan_loai || ''} ${item.ten_mon || ''} ${item.vai_tro_bua_an || ''}`).includes(foodCatKw)) return false;
+                if (!matchesBudget(parsePriceVnd(item.gia_tham_khao), selectedBudget)) return false;
+                if (q) {
+                    return norm(`${item.ten_mon} ${item.nguyen_lieu_mui_vi || ''} ${item.nhom_phan_loai || ''} ${getProvinceName(item.id_tinh)}`).includes(q);
+                }
+                return true;
+            });
+
+            // Quán ăn: tìm trực tiếp theo tên quán, địa chỉ HOẶC theo món ăn phục vụ
+            const restaurants = DB.quan_an.filter(rest => {
+                const links = DB.mon_an_quan_an.filter(l => l.id_quan_an === rest.id_quan_an);
+                const dishes = links.map(l => DB.dac_san_am_thuc.find(f => f.id_mon_an === l.id_mon_an)).filter(Boolean);
+
+                if (selectedProvince !== 'ALL') {
+                    if (!dishes.some(d => d.id_tinh == selectedProvince)) return false;
+                } else if (selectedRegion !== 'ALL') {
+                    if (!dishes.some(d => validProvIds.includes(d.id_tinh))) return false;
+                }
+
+                if (selectedBudget !== 'ALL') {
+                    if (!dishes.some(d => matchesBudget(parsePriceVnd(d.gia_tham_khao), selectedBudget))) return false;
+                }
+
+                if (q) {
+                    const dishText = dishes.map(d => `${d.ten_mon} ${getProvinceName(d.id_tinh)}`).join(' ');
+                    return norm(`${rest.ten_quan} ${rest.dia_chi_cu_the || ''} ${dishText}`).includes(q);
+                }
+                return true;
+            });
+
+            const filteredItineraries = (DB.sample_itineraries || []).filter(it => {
+                if (selectedProvince !== 'ALL' && it.id_tinh && it.id_tinh != selectedProvince) return false;
+                if (selectedProvince === 'ALL' && selectedRegion !== 'ALL' && it.id_tinh && !validProvIds.includes(it.id_tinh)) return false;
+                if (selectedBudget !== 'ALL') {
+                    const cost = it.estimated_cost || parsePriceVnd(it.budget_label);
+                    if (!matchesBudget(cost, selectedBudget)) return false;
+                }
+                if (q) {
+                    return norm(`${it.title} ${it.description || ''} ${it.interests || ''} ${it.id_tinh ? getProvinceName(it.id_tinh) : ''}`).includes(q);
+                }
+                return true;
+            });
+
+            document.getElementById('count-places').textContent = filteredPlaces.length;
+            document.getElementById('count-foods').textContent = filteredFoods.length;
+            document.getElementById('count-restaurants').textContent = restaurants.length;
+            document.getElementById('count-itineraries').textContent = filteredItineraries.length;
+
+            renderPlaces(filteredPlaces);
+            renderFoods(filteredFoods);
+            renderRestaurants(restaurants);
+            renderItinerariesGrid(filteredItineraries);
+            if (currentTab === 'map') renderMap(filteredPlaces, restaurants);
+        }
+
+        function renderPlaces(places) {
+            const grid = document.getElementById('places-grid');
+            if (places.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">Không tìm thấy địa điểm du lịch phù hợp với bộ lọc hiện tại.</div>`;
+                return;
+            }
+
+            grid.innerHTML = places.map(p => {
+                const imgUrl = resolveImageUrl(p.link_anh, p.ten_dia_diem);
+                return `
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:border-sky-300 transition flex flex-col">
+                    <div class="relative h-48 bg-slate-100">
+                        <img src="${esc(imgUrl)}" alt="${esc(p.ten_dia_diem)}" loading="lazy" class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/600x400/e0f2fe/0369a1?text=${encodeURIComponent(p.ten_dia_diem)}'">
+                        <span class="absolute top-3 left-3 bg-[#072742]/80 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                            <i class="fa-solid fa-location-dot text-sky-300 mr-1"></i>${esc(getProvinceName(p.id_tinh))}
+                        </span>
+                        ${favoriteButton('place', p.id_dia_diem, 'on-image')}
+                        ${p.nhom_phong_cach ? `<span class="absolute bottom-3 left-3 bg-[#0066CC] text-white text-xs px-2.5 py-1 rounded-md shadow max-w-[75%] truncate">${esc(p.nhom_phong_cach)}</span>` : ''}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-1.5">
+                                <h3 class="font-bold text-[#072742] text-base line-clamp-1" title="${esc(p.ten_dia_diem)}">${esc(p.ten_dia_diem)}</h3>
+                                ${getRatingBadge('place', p.id_dia_diem)}
+                            </div>
+                            <p class="text-xs text-slate-500 mb-3 line-clamp-2">${esc(p.mo_ta_chi_tiet || '')}</p>
+                        </div>
+                        <div class="space-y-2 pt-3 border-t border-slate-100 text-xs text-slate-600">
+                            <div class="flex items-center justify-between gap-2">
+                                <span><i class="fa-regular fa-clock text-slate-400 mr-1.5"></i>${esc(p.thoi_gian_phut || 'Tự do')}${p.thoi_gian_phut && !/tiếng|ngày|phút/i.test(p.thoi_gian_phut) ? ' phút' : ''}</span>
+                                <span class="font-semibold text-[#0066CC] truncate"><i class="fa-solid fa-ticket text-sky-500 mr-1"></i>${esc(p.gia_ve || 'Miễn phí')}</span>
+                            </div>
+                            <div class="truncate text-slate-400" title="${esc(p.dia_chi_cu_the || '')}">
+                                <i class="fa-solid fa-map-pin mr-1.5"></i>${esc(p.dia_chi_cu_the || 'Đang cập nhật địa chỉ')}
+                            </div>
+                            <button onclick="openPlaceModal(${p.id_dia_diem})" class="w-full mt-2 py-2 bg-sky-50 hover:bg-[#0066CC] text-[#0066CC] hover:text-white font-semibold rounded-lg transition border border-sky-200 hover:border-[#0066CC]">
+                                Xem chi tiết, Tọa độ &amp; Đánh giá
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderFoods(foods) {
+            const grid = document.getElementById('foods-grid');
+            if (foods.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">Không tìm thấy đặc sản ẩm thực phù hợp với bộ lọc hiện tại.</div>`;
+                return;
+            }
+
+            grid.innerHTML = foods.map(f => {
+                const imgUrl = resolveImageUrl(f.link_anh, f.ten_mon);
+                const relatedCount = DB.mon_an_quan_an.filter(m => m.id_mon_an === f.id_mon_an).length;
+                return `
+                <div class="bg-white rounded-xl border border-slate-200 overflow-hidden hover:shadow-lg hover:border-sky-300 transition flex flex-col">
+                    <div class="relative h-44 bg-slate-100">
+                        <img src="${esc(imgUrl)}" alt="${esc(f.ten_mon)}" loading="lazy" class="w-full h-full object-cover"
+                             onerror="this.src='https://placehold.co/600x400/e0f2fe/0369a1?text=${encodeURIComponent(f.ten_mon)}'">
+                        <span class="absolute top-3 left-3 bg-[#0066CC] text-white text-xs px-2.5 py-1 rounded-lg shadow">
+                            ${esc(getProvinceName(f.id_tinh))}
+                        </span>
+                        ${favoriteButton('food', f.id_mon_an, 'on-image')}
+                        ${f.nhom_phan_loai ? `<span class="absolute top-3 right-3 bg-white/95 text-[#072742] text-xs font-semibold px-2 py-1 rounded-md shadow-sm max-w-[140px] truncate">${esc(f.nhom_phan_loai)}</span>` : ''}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-1">
+                                <h3 class="font-bold text-[#072742] text-base">${esc(f.ten_mon)}</h3>
+                                ${getRatingBadge('food', f.id_mon_an)}
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mb-2">
+                                <span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded">${esc(f.vai_tro_bua_an || 'Bữa chính')}</span>
+                                <span class="text-[11px] bg-sky-50 text-sky-700 px-2 py-0.5 rounded"><i class="fa-regular fa-calendar mr-1"></i>${esc(f.mua_thoi_diem || 'Quanh năm')}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 line-clamp-3 mb-3 whitespace-pre-line">${esc(f.nguyen_lieu_mui_vi || '')}</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100">
+                            <div class="flex items-center justify-between text-xs mb-2">
+                                <span class="text-slate-400">Giá tham khảo:</span>
+                                <span class="font-bold text-[#0066CC]">${esc(f.gia_tham_khao || 'Liên hệ')}</span>
+                            </div>
+                            <button onclick="openFoodModal(${f.id_mon_an})" class="w-full py-2 bg-[#0066CC] hover:bg-[#0052A3] text-white text-xs font-semibold rounded-lg transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-store"></i> Xem ${relatedCount} quán &amp; Đánh giá
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderRestaurants(restaurants) {
+            const list = document.getElementById('restaurants-list');
+            if (restaurants.length === 0) {
+                list.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">Không tìm thấy quán ăn phù hợp với bộ lọc hiện tại.</div>`;
+                return;
+            }
+
+            list.innerHTML = restaurants.map(q => {
+                const menuLinks = DB.mon_an_quan_an.filter(m => m.id_quan_an === q.id_quan_an);
+                const dishesHtml = menuLinks.map(link => {
+                    const dish = DB.dac_san_am_thuc.find(d => d.id_mon_an === link.id_mon_an);
+                    if (!dish) return '';
+                    return `
+                        <div class="flex items-center justify-between bg-sky-50/70 border border-sky-100 px-3 py-1.5 rounded-lg text-xs">
+                            <span class="font-medium text-[#072742]"><i class="fa-solid fa-utensils text-[#0066CC] mr-1.5"></i>${esc(dish.ten_mon)}</span>
+                            <span class="text-[11px] bg-white px-2 py-0.5 rounded text-slate-600 border border-sky-200">${esc(link.hinh_thuc_trai_nghiem || 'Ăn tại chỗ')}</span>
+                        </div>`;
+                }).join('');
+
+                return `
+                <div class="restaurant-card bg-white rounded-xl border border-slate-200 p-4 hover:border-sky-300 hover:shadow-md transition flex flex-col">
+                    <div class="min-h-0 flex-1 flex flex-col">
+                        <div class="flex items-start justify-between gap-2 mb-1.5">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-[#072742] text-base truncate" title="${esc(q.ten_quan)}">${esc(q.ten_quan)}</h3>
+                                ${getRatingBadge('restaurant', q.id_quan_an)}
+                            </div>
+                            <span class="flex items-center gap-2 shrink-0">${favoriteButton('restaurant', q.id_quan_an, 'inline')}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mb-3 shrink-0">
+                            <i class="fa-solid fa-location-dot text-[#0066CC] mr-1.5"></i>${esc(q.dia_chi_cu_the || 'Đang cập nhật địa chỉ')}
+                        </p>
+                        <div class="min-h-0 flex-1 flex flex-col mb-3">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase shrink-0 mb-1.5">Đặc sản phục vụ:</p>
+                            <div class="restaurant-dishes-scroll min-h-0 overflow-y-auto pr-1 space-y-1.5">
+                                ${dishesHtml || '<p class="text-xs text-slate-400 italic">Chưa liên kết món ăn</p>'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-xs text-slate-500 shrink-0 mt-auto">
+                        <button type="button" onclick="openRestaurantModal(${q.id_quan_an})" class="text-[#0066CC] hover:underline font-semibold">
+                            <i class="fa-solid fa-comments mr-1"></i>Chi tiết &amp; Đánh giá
+                        </button>
+                        ${q.vi_do && q.kinh_do ? `
+                            <a href="https://www.google.com/maps?q=${esc(q.vi_do)},${esc(q.kinh_do)}" target="_blank" rel="noopener" class="text-sky-600 hover:underline font-semibold">
+                                Google Maps <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+                            </a>` : '<span class="text-slate-400">Chưa có GPS</span>'}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderItinerariesGrid(itineraries) {
+            const grid = document.getElementById('itineraries-grid');
+            if (!grid) return;
+            if (!itineraries.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">Không có lịch trình mẫu phù hợp với bộ lọc hiện tại. Hãy thử mở <strong>Quiz du lịch</strong> để tạo lịch trình riêng!</div>`;
+                return;
+            }
+            grid.innerHTML = itineraries.map(it => {
+                const provName = it.id_tinh ? getProvinceName(it.id_tinh) : 'Liên tỉnh Miền Bắc';
+                const costText = it.estimated_cost ? `${Number(it.estimated_cost).toLocaleString('vi-VN')}đ` : it.budget_label;
+                return `
+                <div class="bg-white rounded-xl border border-slate-200 p-5 hover:border-sky-300 hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-[#0066CC] text-xs font-bold">
+                                <i class="fa-solid fa-location-dot mr-1"></i>${esc(provName)}
+                            </span>
+                            <div class="flex items-center gap-2">
+                                ${getRatingBadge('itinerary', it.id)}
+                                <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">${esc(it.budget_label)}</span>
+                            </div>
+                        </div>
+                        <h3 class="font-bold text-[#072742] text-base mb-1.5">${esc(it.title)}</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-3 line-clamp-2">${esc(it.description || '')}</p>
+                        <div class="flex flex-wrap gap-3 text-xs text-slate-500 mb-4">
+                            <span><i class="fa-regular fa-calendar text-[#0066CC] mr-1"></i>${esc(it.duration)}</span>
+                            <span><i class="fa-solid fa-wallet text-[#0066CC] mr-1"></i>~${esc(costText)}</span>
+                            <span><i class="fa-solid fa-map-pin text-[#0066CC] mr-1"></i>${(it.place_ids || []).length} địa điểm · ${(it.food_ids || []).length} đặc sản</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                        <button type="button" onclick="openSampleItineraryModal(${it.id})" class="flex-1 py-2 bg-[#0066CC] hover:bg-[#0052A3] text-white text-xs font-bold rounded-lg transition">
+                            <i class="fa-solid fa-route mr-1.5"></i>Xem chi tiết &amp; Đánh giá
+                        </button>
+                        <button type="button" onclick="saveSampleItinerary(${it.id}, this)" class="px-3.5 py-2 bg-sky-50 hover:bg-sky-100 text-[#0066CC] text-xs font-bold rounded-lg border border-sky-200 transition">
+                            <i class="fa-solid fa-bookmark mr-1"></i>Lưu
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function switchTab(tabName) {
+            currentTab = tabName;
+            ['places', 'foods', 'restaurants', 'itineraries', 'map'].forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${t}`);
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-500');
+            });
+
+            document.getElementById(`view-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-500');
+
+            if (tabName === 'map') updateUI();
+        }
+
+        function renderMap(places, restaurants) {
+            if (!mapInstance) {
+                mapInstance = L.map('map').setView([21.2, 105.0], 7);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(mapInstance);
+            }
+            setTimeout(() => mapInstance.invalidateSize(), 100);
+
+            mapMarkers.forEach(m => mapInstance.removeLayer(m));
+            mapMarkers = [];
+
+            const bounds = [];
+
+            places.forEach(p => {
+                if (p.vi_do && p.kinh_do) {
+                    const marker = L.circleMarker([p.vi_do, p.kinh_do], {
+                        radius: 8, fillColor: '#0066CC', color: '#fff', weight: 2, fillOpacity: 0.92
+                    }).addTo(mapInstance);
+                    marker.bindPopup(`<strong>${esc(p.ten_dia_diem)}</strong><br><span class="text-xs text-slate-500">${esc(p.dia_chi_cu_the || '')}</span><br><span class="text-xs text-sky-700 font-semibold">${esc(p.gia_ve || 'Miễn phí')}</span><br><a href="https://www.google.com/maps?q=${esc(p.vi_do)},${esc(p.kinh_do)}" target="_blank" rel="noopener" style="color:#0066CC;font-weight:700;font-size:11px">Chỉ đường Google Maps →</a>`);
+                    mapMarkers.push(marker);
+                    bounds.push([p.vi_do, p.kinh_do]);
+                }
+            });
+
+            restaurants.forEach(q => {
+                if (q.vi_do && q.kinh_do) {
+                    const marker = L.circleMarker([q.vi_do, q.kinh_do], {
+                        radius: 7, fillColor: '#06b6d4', color: '#fff', weight: 2, fillOpacity: 0.92
+                    }).addTo(mapInstance);
+                    marker.bindPopup(`<strong><i class="fa-solid fa-utensils"></i> ${esc(q.ten_quan)}</strong><br><span class="text-xs text-slate-500">${esc(q.dia_chi_cu_the || '')}</span><br><a href="https://www.google.com/maps?q=${esc(q.vi_do)},${esc(q.kinh_do)}" target="_blank" rel="noopener" style="color:#0066CC;font-weight:700;font-size:11px">Chỉ đường Google Maps →</a>`);
+                    mapMarkers.push(marker);
+                    bounds.push([q.vi_do, q.kinh_do]);
+                }
+            });
+
+            if (bounds.length > 0) {
+                mapInstance.fitBounds(bounds, { padding: [30, 30] });
+            }
+        }
+
+        function pushModalHistory(fromNested) {
+            if (fromNested) {
+                tripDetailReturnState = {
+                    title: document.getElementById('modal-title').textContent,
+                    body: document.getElementById('modal-body').innerHTML,
+                    previous: tripDetailReturnState
+                };
+            } else {
+                tripDetailReturnState = null;
+            }
+        }
+
+        function openPlaceModal(id, fromNested = false) {
+            const p = DB.dia_diem_du_lich.find(x => x.id_dia_diem === id);
+            if (!p) return;
+            pushModalHistory(fromNested);
+
+            document.getElementById('modal-title').textContent = p.ten_dia_diem;
+            setModalFavorite('place', p.id_dia_diem);
+
+            const mapUrl = p.vi_do && p.kinh_do
+                ? `https://www.google.com/maps?q=${esc(p.vi_do)},${esc(p.kinh_do)}`
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((p.dia_chi_cu_the || p.ten_dia_diem) + ' ' + getProvinceName(p.id_tinh))}`;
+
+            document.getElementById('modal-body').innerHTML = `
+                <div class="grid grid-cols-2 gap-3 bg-sky-50/70 p-3.5 rounded-xl border border-sky-100 text-xs">
+                    <div><span class="text-slate-400">Tỉnh/Thành:</span> <strong class="text-[#072742]">${esc(getProvinceName(p.id_tinh))}</strong></div>
+                    <div><span class="text-slate-400">Phong cách:</span> <strong class="text-[#0066CC]">${esc(p.nhom_phong_cach || 'N/A')}</strong></div>
+                    <div><span class="text-slate-400">Thời gian tham quan:</span> <strong class="text-slate-700">${esc(p.thoi_gian_phut || 'Tự do')}</strong></div>
+                    <div><span class="text-slate-400">Giá vé:</span> <strong class="text-sky-700">${esc(p.gia_ve || 'Miễn phí')}</strong></div>
+                    <div class="col-span-2"><span class="text-slate-400">Địa chỉ:</span> <span class="text-slate-700">${esc(p.dia_chi_cu_the || 'Đang cập nhật')}</span></div>
+                    ${p.vi_do && p.kinh_do ? `<div class="col-span-2"><span class="text-slate-400">Tọa độ GPS:</span> <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200">${esc(p.vi_do)}, ${esc(p.kinh_do)}</code></div>` : ''}
+                </div>
+                <div class="whitespace-pre-line text-slate-700 leading-relaxed">${esc(p.mo_ta_chi_tiet || 'Chưa có mô tả chi tiết.')}</div>
+                <a href="${esc(mapUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-2 px-4 py-2.5 rounded-lg bg-[#0066CC] hover:bg-[#0052A3] text-white text-sm font-bold no-underline">
+                    <i class="fa-solid fa-map-location-dot"></i> Xem vị trí &amp; Chỉ đường Google Maps
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+                ${commentsSectionHtml('place', p.id_dia_diem)}
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            loadComments('place', p.id_dia_diem);
+        }
+
+        function openFoodModal(id, fromNested = false) {
+            const f = DB.dac_san_am_thuc.find(x => x.id_mon_an === id);
+            if (!f) return;
+            pushModalHistory(fromNested);
+
+            const links = DB.mon_an_quan_an.filter(m => m.id_mon_an === id);
+            const quanHtml = links.map(l => {
+                const q = DB.quan_an.find(x => x.id_quan_an === l.id_quan_an);
+                if (!q) return '';
+                const mapUrl = q.vi_do && q.kinh_do
+                    ? `https://www.google.com/maps?q=${esc(q.vi_do)},${esc(q.kinh_do)}`
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q.ten_quan + ' ' + (q.dia_chi_cu_the || ''))}`;
+                return `
+                    <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-[#072742]">${esc(q.ten_quan)}</div>
+                            <div class="text-xs text-slate-500"><i class="fa-solid fa-location-dot text-[#0066CC] mr-1"></i>${esc(q.dia_chi_cu_the || '')}</div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-xs bg-sky-100 text-[#0052A3] font-medium px-2.5 py-1 rounded-lg">${esc(l.hinh_thuc_trai_nghiem || 'Ăn tại chỗ')}</span>
+                            <a href="${esc(mapUrl)}" target="_blank" rel="noopener" class="text-xs bg-[#0066CC] text-white font-semibold px-2.5 py-1 rounded-lg no-underline">Maps</a>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            document.getElementById('modal-title').textContent = `${f.ten_mon} (${getProvinceName(f.id_tinh)})`;
+            setModalFavorite('food', f.id_mon_an);
+            document.getElementById('modal-body').innerHTML = `
+                <div class="bg-sky-50/70 p-4 rounded-xl border border-sky-100 space-y-2">
+                    <div class="flex flex-wrap gap-4 text-xs">
+                        <span><strong>Phân loại:</strong> ${esc(f.nhom_phan_loai || 'N/A')}</span>
+                        <span><strong>Bữa ăn:</strong> ${esc(f.vai_tro_bua_an || 'N/A')}</span>
+                        <span><strong>Mùa/Thời điểm:</strong> ${esc(f.mua_thoi_diem || 'Quanh năm')}</span>
+                        <span><strong>Giá:</strong> <span class="text-[#0066CC] font-bold">${esc(f.gia_tham_khao || 'Liên hệ')}</span></span>
+                    </div>
+                    <p class="text-xs text-slate-700 whitespace-pre-line pt-2 border-t border-sky-200/70">${esc(f.nguyen_lieu_mui_vi || '')}</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-[#072742] mb-2">Địa chỉ thưởng thức / mua đặc sản (${links.length}):</h4>
+                    <div class="space-y-2">${quanHtml || '<p class="text-slate-400 italic">Chưa có thông tin quán ăn liên kết.</p>'}</div>
+                </div>
+                ${commentsSectionHtml('food', f.id_mon_an)}
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            loadComments('food', f.id_mon_an);
+        }
+
+        function openRestaurantModal(id, fromNested = false) {
+            const q = DB.quan_an.find(x => x.id_quan_an === id);
+            if (!q) return;
+            pushModalHistory(fromNested);
+
+            const menuLinks = DB.mon_an_quan_an.filter(m => m.id_quan_an === q.id_quan_an);
+            const dishesHtml = menuLinks.map(l => {
+                const d = DB.dac_san_am_thuc.find(x => x.id_mon_an === l.id_mon_an);
+                if (!d) return '';
+                return `<button type="button" class="quiz-result-food" onclick="openFoodModal(${d.id_mon_an}, true)">
+                    <i class="fa-solid fa-bowl-rice"></i> ${esc(d.ten_mon)} (${esc(d.gia_tham_khao || l.hinh_thuc_trai_nghiem || 'Tham khảo')})
+                </button>`;
+            }).join('');
+
+            const mapUrl = q.vi_do && q.kinh_do
+                ? `https://www.google.com/maps?q=${esc(q.vi_do)},${esc(q.kinh_do)}`
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q.ten_quan + ' ' + (q.dia_chi_cu_the || ''))}`;
+
+            document.getElementById('modal-title').textContent = q.ten_quan;
+            setModalFavorite('restaurant', q.id_quan_an);
+            document.getElementById('modal-body').innerHTML = `
+                <div class="bg-sky-50/70 p-4 rounded-xl border border-sky-100 text-xs space-y-2">
+                    <div><span class="text-slate-400">Địa chỉ:</span> <strong class="text-slate-700">${esc(q.dia_chi_cu_the || 'Đang cập nhật')}</strong></div>
+                    ${q.vi_do && q.kinh_do ? `<div><span class="text-slate-400">Tọa độ GPS:</span> <code class="bg-white px-1.5 py-0.5 rounded border border-sky-200">${esc(q.vi_do)}, ${esc(q.kinh_do)}</code></div>` : ''}
+                </div>
+                <div>
+                    <h4 class="font-bold text-[#072742] mb-2">Đặc sản phục vụ tại quán:</h4>
+                    <div class="quiz-result-tags">${dishesHtml || '<span class="text-slate-400">Chưa có món ăn liên kết.</span>'}</div>
+                </div>
+                <a href="${esc(mapUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0066CC] hover:bg-[#0052A3] text-white text-sm font-bold no-underline">
+                    <i class="fa-solid fa-map-location-dot"></i> Mở chỉ đường Google Maps
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+                ${commentsSectionHtml('restaurant', q.id_quan_an)}
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            loadComments('restaurant', q.id_quan_an);
+        }
+
+        function openSampleItineraryModal(id, fromNested = false) {
+            const it = (DB.sample_itineraries || []).find(x => x.id === id);
+            if (!it) return;
+            pushModalHistory(fromNested);
+            hideModalFavorite();
+
+            const places = (it.place_ids || []).map(pid => DB.dia_diem_du_lich.find(p => p.id_dia_diem === pid)).filter(Boolean);
+            const foods = (it.food_ids || []).map(fid => DB.dac_san_am_thuc.find(f => f.id_mon_an === fid)).filter(Boolean);
+            const costText = it.estimated_cost ? `${Number(it.estimated_cost).toLocaleString('vi-VN')}đ` : it.budget_label;
+
+            const placeHtml = places.length
+                ? places.map((p, index) => `
+                    <div class="quiz-result-place">
+                        <span class="quiz-result-day">${index + 1}</span>
+                        <div>
+                            <strong>${esc(p.ten_dia_diem)}</strong>
+                            <small>${esc(getProvinceName(p.id_tinh))} · ${esc(p.nhom_phong_cach || 'Địa danh du lịch')} · ${esc(p.gia_ve || 'Miễn phí')}</small>
+                            <button type="button" class="quiz-result-link" onclick="openPlaceModal(${p.id_dia_diem}, true)">
+                                <i class="fa-solid fa-location-dot"></i> Xem địa điểm
+                            </button>
+                        </div>
+                    </div>`).join('')
+                : '<p class="quiz-empty">Chưa có địa điểm gắn vào lịch trình.</p>';
+
+            const foodHtml = foods.map(f => `
+                <button type="button" class="quiz-result-food" onclick="openFoodModal(${f.id_mon_an}, true)">
+                    <i class="fa-solid fa-bowl-rice"></i> ${esc(f.ten_mon)}
+                </button>`).join('');
+
+            document.getElementById('modal-title').textContent = it.title;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="quiz-result-summary">
+                    <div><i class="fa-regular fa-calendar"></i><span><small>Thời gian</small><strong>${esc(it.duration)}</strong></span></div>
+                    <div><i class="fa-solid fa-wallet"></i><span><small>Chi phí dự kiến</small><strong>${esc(costText)}</strong></span></div>
+                    <div><i class="fa-solid fa-heart"></i><span><small>Chủ đề</small><strong>${esc(it.interests || 'Tổng hợp')}</strong></span></div>
+                </div>
+                ${it.description ? `<p class="text-sm text-slate-600">${esc(it.description)}</p>` : ''}
+                <div class="quiz-result-section">
+                    <h4><i class="fa-solid fa-route"></i> Các điểm dừng chân</h4>
+                    <div class="quiz-result-list">${placeHtml}</div>
+                </div>
+                ${foodHtml ? `<div class="quiz-result-section"><h4><i class="fa-solid fa-bowl-rice"></i> Đặc sản nên thử</h4><div class="quiz-result-tags">${foodHtml}</div></div>` : ''}
+                <div class="quiz-save-wrap">
+                    <button type="button" class="quiz-save-btn" onclick="saveSampleItinerary(${it.id}, this)"><i class="fa-solid fa-bookmark"></i>Lưu lịch trình yêu thích</button>
+                </div>
+                ${commentsSectionHtml('itinerary', it.id)}
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+            loadComments('itinerary', it.id);
+        }
+
+        function closeModal() {
+            if (tripDetailReturnState) {
+                const previousState = tripDetailReturnState.previous || null;
+                document.getElementById('modal-title').textContent = tripDetailReturnState.title;
+                document.getElementById('modal-body').innerHTML = tripDetailReturnState.body;
+                tripDetailReturnState = previousState;
+                document.getElementById('detail-modal').classList.remove('hidden');
+                window.afterModalRestore?.();
+                const rev = document.getElementById('review-section');
+                if (rev) loadComments(rev.dataset.itemType, Number(rev.dataset.itemId));
+                return;
+            }
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        init();
+    </script>
+    <script src="landing.js"></script>
+    <script src="admin.js"></script>
+
+    <!-- NÚT YÊU THÍCH NỔI -->
+    <button type="button" id="favorites-fab" class="favorites-fab" onclick="openFavorites()" aria-label="Mở danh sách yêu thích">
+        <i class="fa-solid fa-heart"></i>
+        <span id="favorites-fab-count" class="favorites-fab-count" hidden>0</span>
+    </button>
+
+    <!-- NÚT QUIZ DU LỊCH NỔI -->
+    <button type="button" id="quiz-fab" class="quiz-fab" onclick="openTripQuiz()" aria-label="Mở Quiz xây dựng chuyến đi">
+        <span class="quiz-fab-icon"><i class="fa-solid fa-route"></i></span>
+        <span>Quiz du lịch</span>
+    </button>
+
+    <!-- FORM QUIZ XÂY DỰNG CHUYẾN ĐI -->
+    <div id="trip-quiz-modal" class="quiz-modal is-hidden" role="dialog" aria-modal="true" aria-labelledby="trip-quiz-title">
+        <div class="quiz-shell">
+            <header class="quiz-header">
+                <div>
+                    <span class="quiz-eyebrow"><i class="fa-solid fa-location-dot"></i> Xây dựng hành trình của bạn</span>
+                    <h2 id="trip-quiz-title">Bạn muốn đi đâu &amp; làm gì?</h2>
+                </div>
+                <button type="button" class="quiz-close" onclick="closeTripQuiz()" aria-label="Đóng Quiz"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+
+            <form id="trip-quiz-form" class="trip-quiz-form" onsubmit="generateTripSuggestion(event)">
+                <section class="quiz-section">
+                    <div class="quiz-section-heading">
+                        <span class="quiz-step">01</span>
+                        <div>
+                            <h3>Thông tin chuyến đi</h3>
+                            <p>Chọn điểm đến, thời gian và mức chi phí phù hợp.</p>
+                        </div>
+                    </div>
+
+                    <div class="quiz-grid">
+                        <div class="quiz-field">
+                            <label for="quiz-location">Bạn muốn khám phá ở đâu?</label>
+                            <div class="quiz-select-wrap">
+                                <i class="fa-solid fa-map-location-dot"></i>
+                                <select id="quiz-location" name="location">
+                                    <option value="ALL">Không giới hạn – Gợi ý ngẫu nhiên</option>
+                                </select>
+                            </div>
+                            <div id="quiz-location-chips" class="quiz-chips" aria-label="Lựa chọn địa điểm nhanh"></div>
+                        </div>
+
+                        <div class="quiz-field">
+                            <label for="quiz-duration">Bạn dự định đi trong bao lâu?</label>
+                            <div class="quiz-select-wrap">
+                                <i class="fa-regular fa-calendar-days"></i>
+                                <select id="quiz-duration" name="duration">
+                                    <option value="1 ngày">1 ngày</option>
+                                    <option value="2 ngày 1 đêm">2 ngày 1 đêm</option>
+                                    <option value="3 ngày 2 đêm">3 ngày 2 đêm</option>
+                                    <option value="4 ngày trở lên">4 ngày trở lên</option>
+                                </select>
+                            </div>
+                            <div class="quiz-chips duration-chips">
+                                <button type="button" class="quiz-chip" data-duration="1 ngày">1 ngày</button>
+                                <button type="button" class="quiz-chip" data-duration="2 ngày 1 đêm">2N1Đ</button>
+                                <button type="button" class="quiz-chip" data-duration="3 ngày 2 đêm">3N2Đ</button>
+                                <button type="button" class="quiz-chip" data-duration="4 ngày trở lên">4 ngày+</button>
+                            </div>
+                        </div>
+
+                        <div class="quiz-field">
+                            <label for="quiz-budget">Ngân sách chuyến đi</label>
+                            <div class="quiz-select-wrap">
+                                <i class="fa-solid fa-wallet"></i>
+                                <select id="quiz-budget" name="budget">
+                                    <option value="Dưới 2.000.000đ" selected>Dưới 2.000.000đ</option>
+                                    <option value="2.000.000 – 5.000.000đ">2.000.000 – 5.000.000đ</option>
+                                    <option value="5.000.000 – 10.000.000đ">5.000.000 – 10.000.000đ</option>
+                                    <option value="Trên 10.000.000đ">Trên 10.000.000đ</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="quiz-section interest-section">
+                    <div class="quiz-section-heading">
+                        <span class="quiz-step">02</span>
+                        <div>
+                            <h3>Chọn trải nghiệm yêu thích</h3>
+                            <p>Có thể chọn nhiều trải nghiệm cùng lúc.</p>
+                        </div>
+                    </div>
+
+                    <div class="interest-grid">
+                        <button type="button" class="interest-card" data-interest="nature" aria-pressed="false">
+                            <span class="interest-icon"><i class="fa-solid fa-mountain-sun"></i></span>
+                            <span class="interest-copy"><strong>Thiên nhiên &amp; núi rừng</strong><small>Leo núi, trekking, thác và hang động</small></span>
+                            <span class="interest-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                        <button type="button" class="interest-card" data-interest="history" aria-pressed="false">
+                            <span class="interest-icon"><i class="fa-solid fa-landmark"></i></span>
+                            <span class="interest-copy"><strong>Di sản lịch sử &amp; văn hóa</strong><small>Bảo tàng, di tích và danh thắng</small></span>
+                            <span class="interest-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                        <button type="button" class="interest-card" data-interest="scenery" aria-pressed="false">
+                            <span class="interest-icon"><i class="fa-solid fa-water"></i></span>
+                            <span class="interest-copy"><strong>Cảnh đẹp &amp; nghỉ dưỡng</strong><small>Ngắm cảnh, check-in và thư giãn</small></span>
+                            <span class="interest-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                        <button type="button" class="interest-card" data-interest="food" aria-pressed="false">
+                            <span class="interest-icon"><i class="fa-solid fa-bowl-rice"></i></span>
+                            <span class="interest-copy"><strong>Ẩm thực &amp; đặc sản</strong><small>Nếm món bản địa và quán truyền thống</small></span>
+                            <span class="interest-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                        <button type="button" class="interest-card" data-interest="local" aria-pressed="false">
+                            <span class="interest-icon"><i class="fa-solid fa-house-chimney-window"></i></span>
+                            <span class="interest-copy"><strong>Phố cổ &amp; đời sống địa phương</strong><small>Chợ phiên, làng quê và văn hóa bản địa</small></span>
+                            <span class="interest-check"><i class="fa-solid fa-check"></i></span>
+                        </button>
+                    </div>
+                </section>
+
+                <footer class="quiz-footer">
+                    <p id="quiz-guidance"><i class="fa-solid fa-circle-info"></i> Bạn có thể để mặc định để nhận gợi ý ngẫu nhiên.</p>
+                    <button type="submit" class="quiz-submit"><span>Tạo lịch trình gợi ý</span><i class="fa-solid fa-arrow-right"></i></button>
+                </footer>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function populateTripQuiz() {
+            const select = document.getElementById('quiz-location');
+            if (!select || !DB.tinh_thanh.length) return;
+
+            select.innerHTML = '<option value="ALL">Không giới hạn – Gợi ý ngẫu nhiên</option>';
+
+            const added = new Set();
+            const regions = [...new Set(DB.tinh_thanh.map(p => p.vung_mien).filter(Boolean).map(v => v.split(' - ')[0]))];
+            regions.forEach(region => {
+                const group = document.createElement('optgroup');
+                group.label = region;
+                DB.tinh_thanh
+                    .filter(p => !added.has(p.id_tinh) && p.vung_mien && p.vung_mien.includes(region))
+                    .forEach(p => {
+                        added.add(p.id_tinh);
+                        const option = document.createElement('option');
+                        option.value = `PROVINCE:${p.id_tinh}`;
+                        option.textContent = p.ten_tinh;
+                        group.appendChild(option);
+                    });
+                if (group.children.length) select.appendChild(group);
+            });
+
+            const remaining = DB.tinh_thanh.filter(p => !added.has(p.id_tinh));
+            if (remaining.length) {
+                const otherGroup = document.createElement('optgroup');
+                otherGroup.label = 'Các tỉnh / thành phố khác';
+                remaining.forEach(p => {
+                    const option = document.createElement('option');
+                    option.value = `PROVINCE:${p.id_tinh}`;
+                    option.textContent = p.ten_tinh;
+                    otherGroup.appendChild(option);
+                });
+                select.appendChild(otherGroup);
+            }
+
+            const chips = document.getElementById('quiz-location-chips');
+            const featured = ['Điện Biên', 'Lai Châu', 'Lào Cai', 'Ninh Bình', 'Hưng Yên'];
+            chips.innerHTML = featured
+                .map(name => DB.tinh_thanh.find(p => p.ten_tinh === name))
+                .filter(Boolean)
+                .map(p => `<button type="button" class="quiz-chip" data-location="PROVINCE:${p.id_tinh}">${esc(p.ten_tinh)}</button>`)
+                .join('');
+        }
+
+        function openTripQuiz() {
+            const modal = document.getElementById('trip-quiz-modal');
+            modal.classList.remove('is-hidden');
+            document.body.classList.add('quiz-open');
+            setTimeout(() => document.getElementById('quiz-location')?.focus(), 100);
+        }
+
+        function closeTripQuiz() {
+            document.getElementById('trip-quiz-modal').classList.add('is-hidden');
+            document.body.classList.remove('quiz-open');
+        }
+
+        function setQuizChipSelection(containerSelector, activeButton) {
+            document.querySelectorAll(containerSelector).forEach(button => button.classList.remove('is-active'));
+            activeButton.classList.add('is-active');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizModal = document.getElementById('trip-quiz-modal');
+            quizModal?.addEventListener('click', event => {
+                if (event.target === quizModal) closeTripQuiz();
+            });
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape' && quizModal && !quizModal.classList.contains('is-hidden')) closeTripQuiz();
+            });
+
+            document.querySelectorAll('.interest-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const selected = card.classList.toggle('is-selected');
+                    card.setAttribute('aria-pressed', selected ? 'true' : 'false');
+                    const guidance = document.getElementById('quiz-guidance');
+                    const count = document.querySelectorAll('.interest-card.is-selected').length;
+                    guidance.innerHTML = count
+                        ? `<i class="fa-solid fa-circle-check"></i> Đã chọn ${count} trải nghiệm.`
+                        : '<i class="fa-solid fa-circle-info"></i> Bạn có thể để mặc định để nhận gợi ý ngẫu nhiên.';
+                });
+            });
+
+            document.querySelectorAll('[data-duration]').forEach(button => {
+                button.addEventListener('click', () => {
+                    document.getElementById('quiz-duration').value = button.dataset.duration;
+                    setQuizChipSelection('[data-duration]', button);
+                });
+            });
+
+            document.getElementById('quiz-duration')?.addEventListener('change', event => {
+                document.querySelectorAll('[data-duration]').forEach(button => {
+                    button.classList.toggle('is-active', button.dataset.duration === event.target.value);
+                });
+            });
+
+            document.getElementById('quiz-location-chips')?.addEventListener('click', event => {
+                const button = event.target.closest('[data-location]');
+                if (!button) return;
+                document.getElementById('quiz-location').value = button.dataset.location;
+                setQuizChipSelection('[data-location]', button);
+            });
+        });
+
+        function getQuizProvinceScope(locationValue) {
+            if (!locationValue || locationValue === 'ALL') return { provinceId: 'ALL', province: null };
+            const provinceId = Number(locationValue.replace('PROVINCE:', ''));
+            return { provinceId, province: DB.tinh_thanh.find(p => p.id_tinh == provinceId) || null };
+        }
+
+        function haversineDistanceKm(a, b) {
+            if (!a?.vi_do || !a?.kinh_do || !b?.vi_do || !b?.kinh_do) return Infinity;
+            const toRad = value => value * Math.PI / 180;
+            const lat1 = toRad(Number(a.vi_do));
+            const lat2 = toRad(Number(b.vi_do));
+            const deltaLat = toRad(Number(b.vi_do) - Number(a.vi_do));
+            const deltaLng = toRad(Number(b.kinh_do) - Number(a.kinh_do));
+            const h = Math.sin(deltaLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(deltaLng / 2) ** 2;
+            return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+        }
+
+        function optimizePlaceRoute(candidates, count) {
+            if (!candidates.length) return [];
+
+            const remaining = [...candidates].sort((a, b) => b.score - a.score);
+            const ordered = [];
+            let current = remaining.shift();
+            ordered.push(current);
+
+            while (ordered.length < count && remaining.length) {
+                let nearestIndex = 0;
+                let nearestDistance = haversineDistanceKm(current, remaining[0]);
+
+                remaining.forEach((item, index) => {
+                    const distance = haversineDistanceKm(current, item);
+                    if (distance < nearestDistance || (distance === nearestDistance && item.score > remaining[nearestIndex].score)) {
+                        nearestIndex = index;
+                        nearestDistance = distance;
+                    }
+                });
+
+                current = remaining.splice(nearestIndex, 1)[0];
+                ordered.push(current);
+            }
+            return ordered;
+        }
+
+        function getRouteDistanceLabel(previousPlace, place) {
+            if (!previousPlace) return '';
+            const distance = haversineDistanceKm(previousPlace, place);
+            return Number.isFinite(distance)
+                ? ` · Khoảng ${distance < 1 ? `${Math.round(distance * 1000)} m` : `${distance.toFixed(distance < 10 ? 1 : 0)} km`} từ điểm trước`
+                : '';
+        }
+
+        function generateTripSuggestion(event) {
+            event.preventDefault();
+
+            const locationValue = document.getElementById('quiz-location').value;
+            const duration = document.getElementById('quiz-duration').value;
+            const budget = document.getElementById('quiz-budget').value;
+            const selectedInterests = [...document.querySelectorAll('.interest-card.is-selected')].map(card => card.dataset.interest);
+            const scope = getQuizProvinceScope(locationValue);
+
+            let provinces = scope.provinceId !== 'ALL'
+                ? DB.tinh_thanh.filter(p => p.id_tinh == scope.provinceId)
+                : [...DB.tinh_thanh];
+
+            const provinceIds = new Set(provinces.map(p => p.id_tinh));
+            let places = DB.dia_diem_du_lich.filter(p => provinceIds.has(p.id_tinh));
+
+            const keywordMap = {
+                nature: ['thiên nhiên','núi','thác','hang','leo','trekking','sinh thái','dã ngoại','mạo hiểm','khám phá'],
+                history: ['lịch sử','di tích','bảo tàng','văn hóa','tâm linh','chiến','di sản'],
+                scenery: ['cảnh','ngắm','nghỉ dưỡng','check-in','thắng cảnh','hồ','động','thiên nhiên'],
+                local: ['bản','cộng đồng','làng','bản địa','phố','văn hóa','chợ']
+            };
+
+            places = places.map(place => {
+                const style = `${place.nhom_phong_cach || ''} ${place.ten_dia_diem || ''} ${place.mo_ta_chi_tiet || ''}`.toLowerCase();
+                let score = 0;
+                selectedInterests.forEach(key => {
+                    (keywordMap[key] || []).forEach(keyword => { if (style.includes(keyword)) score += 2; });
+                });
+                if (/miễn phí|tự túc/i.test(place.gia_ve || '')) {
+                    if (budget === 'Dưới 2.000.000đ') score += 3;
+                } else if (budget === 'Trên 10.000.000đ' || budget === '5.000.000 – 10.000.000đ') {
+                    score += 1;
+                }
+                return { ...place, score };
+            }).sort((a, b) => b.score - a.score);
+
+            const counts = duration === '1 ngày' ? 3 : duration === '2 ngày 1 đêm' ? 5 : duration === '3 ngày 2 đêm' ? 7 : 10;
+            if (tripSuggestionVariant > 0 && places.length > 1) {
+                const placeOffset = (tripSuggestionVariant * counts) % places.length;
+                places = [...places.slice(placeOffset), ...places.slice(0, placeOffset)];
+            }
+            const suggestedPlaces = optimizePlaceRoute(places, counts);
+
+            let foods = DB.dac_san_am_thuc.filter(f => provinceIds.has(f.id_tinh));
+            if (tripSuggestionVariant > 0 && foods.length > 1) {
+                const foodOffset = (tripSuggestionVariant * 2) % foods.length;
+                foods = [...foods.slice(foodOffset), ...foods.slice(0, foodOffset)];
+            }
+
+            const suggestedFoodIds = new Set(foods.map(f => f.id_mon_an));
+            const routeRestaurants = DB.quan_an.map(q => {
+                const foodLinks = DB.mon_an_quan_an.filter(link => link.id_quan_an === q.id_quan_an);
+                const hasSuggestedFood = foodLinks.some(link => suggestedFoodIds.has(link.id_mon_an));
+                const nearestPlace = suggestedPlaces.reduce((nearest, place) => {
+                    const distance = haversineDistanceKm(place, q);
+                    if (!nearest || distance < nearest.distance) return { place, distance };
+                    return nearest;
+                }, null);
+                return { ...q, hasSuggestedFood, nearestDistance: nearestPlace?.distance ?? Infinity };
+            }).filter(q => q.hasSuggestedFood)
+              .sort((a, b) => a.nearestDistance - b.nearestDistance);
+
+            const restaurants = routeRestaurants.slice(0, 4);
+
+            const provinceNames = scope.province ? scope.province.ten_tinh : 'Miền Bắc';
+            const interestNames = selectedInterests.length
+                ? [...document.querySelectorAll('.interest-card.is-selected strong')].map(el => el.textContent).join(', ')
+                : 'Trải nghiệm cân bằng';
+
+            selectedRegion = 'ALL';
+            selectedProvince = scope.provinceId === 'ALL' ? 'ALL' : scope.provinceId;
+            populateProvinceSelect();
+            document.getElementById('filter-province').value = selectedProvince;
+            updateUI();
+
+            const placeHtml = suggestedPlaces.length
+                ? suggestedPlaces.map((p, index) => {
+                    const previousPlace = index ? suggestedPlaces[index - 1] : null;
+                    const distanceLabel = getRouteDistanceLabel(previousPlace, p);
+                    return `
+                    <div class="quiz-result-place">
+                        <span class="quiz-result-day">${index + 1}</span>
+                        <div>
+                            <strong>${esc(p.ten_dia_diem)}</strong>
+                            <small>${esc(getProvinceName(p.id_tinh))} · ${esc(p.nhom_phong_cach || 'Địa danh du lịch')} · ${esc(p.gia_ve || 'Chi phí tham khảo')}${distanceLabel}</small>
+                            <button type="button" class="quiz-result-link" onclick="openPlaceModal(${p.id_dia_diem}, true)">
+                                <i class="fa-solid fa-location-dot"></i> Xem địa điểm
+                            </button>
+                        </div>
+                    </div>`;
+                }).join('')
+                : '<p class="quiz-empty">Chưa có địa danh phù hợp trong khu vực dữ liệu hiện tại.</p>';
+
+            const foodHtml = foods.slice(0, 5).map(f => `
+                <button type="button" class="quiz-result-food" onclick="openFoodModal(${f.id_mon_an}, true)">
+                    <i class="fa-solid fa-bowl-rice"></i> ${esc(f.ten_mon)}
+                </button>
+            `).join('');
+
+            const restaurantHtml = restaurants.map(q => {
+                const mapUrl = q.vi_do && q.kinh_do
+                    ? `https://www.google.com/maps?q=${esc(q.vi_do)},${esc(q.kinh_do)}`
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q.ten_quan + ' ' + (q.dia_chi_cu_the || ''))}`;
+                return `<a class="quiz-result-restaurant" href="${esc(mapUrl)}" target="_blank" rel="noopener">
+                    <i class="fa-solid fa-store"></i> ${esc(q.ten_quan)} <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>`;
+            }).join('');
+
+            currentTripSuggestion = {
+                title: `Gợi ý lịch trình – ${provinceNames}`,
+                provinceNames,
+                duration,
+                budget,
+                interests: interestNames,
+                signature: `${provinceNames}|${duration}|${budget}|${interestNames}|variant:${tripSuggestionVariant}|${suggestedPlaces.map(p => p.id_dia_diem).join(',')}`,
+                places: suggestedPlaces.map(p => ({ id: p.id_dia_diem, name: p.ten_dia_diem, province: getProvinceName(p.id_tinh), style: p.nhom_phong_cach || 'Địa danh du lịch' })),
+                foods: foods.slice(0, 5).map(f => ({ id: f.id_mon_an, name: f.ten_mon })),
+                restaurants: restaurants.map(q => ({ id: q.id_quan_an, name: q.ten_quan }))
+            };
+
+            closeTripQuiz();
+            hideModalFavorite();
+            document.getElementById('modal-title').textContent = `Gợi ý lịch trình – ${provinceNames}`;
+            document.getElementById('modal-body').innerHTML = `
+                <div class="quiz-result-summary">
+                    <div><i class="fa-regular fa-calendar"></i><span><small>Thời gian</small><strong>${esc(duration)}</strong></span></div>
+                    <div><i class="fa-solid fa-wallet"></i><span><small>Ngân sách</small><strong>${esc(budget)}</strong></span></div>
+                    <div><i class="fa-solid fa-heart"></i><span><small>Sở thích</small><strong>${esc(interestNames)}</strong></span></div>
+                </div>
+                <div class="quiz-result-section">
+                    <h4><i class="fa-solid fa-route"></i> Địa danh đề xuất</h4>
+                    <div class="quiz-result-list">${placeHtml}</div>
+                </div>
+                ${foodHtml ? `<div class="quiz-result-section"><h4><i class="fa-solid fa-bowl-rice"></i> Đặc sản nên thử</h4><div class="quiz-result-tags">${foodHtml}</div></div>` : ''}
+                ${restaurantHtml ? `<div class="quiz-result-section"><h4><i class="fa-solid fa-store"></i> Quán ăn gợi ý gần lộ trình</h4><div class="quiz-result-tags restaurant-tags">${restaurantHtml}</div></div>` : ''}
+                <div class="quiz-save-wrap">
+                    <button type="button" class="quiz-save-btn quiz-alternative-btn" onclick="suggestAnotherTrip()"><i class="fa-solid fa-shuffle"></i>Gợi ý khác</button>
+                    <button type="button" id="btn-save-trip" class="quiz-save-btn" onclick="saveCurrentTripSuggestion(this)"><i class="fa-solid fa-bookmark"></i>Lưu lịch trình</button>
+                </div>
+            `;
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function suggestAnotherTrip() {
+            tripSuggestionVariant++;
+            generateTripSuggestion({ preventDefault() {} });
+        }
+    </script>
+</body>
+</html>

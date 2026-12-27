@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vị Việt & Hành Trình - Khám phá Du lịch & Ẩm thực Việt Nam</title>
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo.png">
+
+    <meta name="author" content="Vị Việt & Hành Trình">
+    <meta name="description" content="Nền tảng trực tuyến chuyên sâu quảng bá du lịch, văn hóa và ẩm thực đặc trưng tại các tỉnh thành Việt Nam. Tra cứu cẩm nang điểm đến, đặc sản vùng miền và quán ăn gợi ý.">
+
+    <!-- Google Fonts: Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#072742',
+                            800: '#0B3B60',
+                            700: '#114E7E',
+                        },
+                        ocean: {
+                            50: '#F0F7FF',
+                            100: '#E5F1FB',
+                            200: '#CCE3F8',
+                            500: '#0066CC',
+                            600: '#0052A3',
+                            700: '#003E7E',
+                        }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 35px -5px rgba(11, 59, 96, 0.08)',
+                        'pill': '0 20px 50px -10px rgba(11, 59, 96, 0.16)',
+                        'card-hover': '0 20px 40px -10px rgba(0, 102, 204, 0.18)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            color: #1E293B;
+            background-color: #FFFFFF;
+            overflow-x: hidden;
+        }
+        .hero-bg-wrapper {
+            background: linear-gradient(95deg, rgba(242, 248, 253, 0.96) 0%, rgba(235, 244, 252, 0.88) 42%, rgba(11, 59, 96, 0.18) 100%),
+                        url('https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1800&q=85') center/cover no-repeat;
+        }
+        .dest-card-overlay {
+            background: linear-gradient(180deg, rgba(7, 39, 66, 0.02) 35%, rgba(7, 39, 66, 0.65) 72%, rgba(5, 25, 45, 0.94) 100%);
+        }
+        .why-choose-band {
+            background: linear-gradient(135deg, #EBF4FB 0%, #F4F9FE 60%, #E3EFFA 100%);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .heart-active {
+            color: #EF4444 !important;
+            animation: heartPop 0.3s ease;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-ocean-500 selection:text-white">
+
+    <!-- ==================== 1. HEADER THANH MẢNH ==================== -->
+    <header id="header" class="fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-18 py-3.5">
+                <!-- Logo -->
+                <a href="#banner" class="flex items-center gap-2.5 group">
+                    <div class="w-11 h-11 rounded-xl bg-white border border-ocean-100 p-1 flex items-center justify-center shadow-sm overflow-hidden">
+                        <img src="assets/logo.png" alt="Logo Vị Việt & Hành Trình" class="w-full h-full object-contain">
+                    </div>
+                    <div class="leading-tight">
+                        <span class="font-extrabold text-lg tracking-tight text-navy-800 block">Vị Việt <span class="text-ocean-500">& Hành Trình</span></span>
+                        <span class="text-[11px] font-medium text-slate-400 tracking-wider uppercase block">Du lịch & Ẩm thực Bản địa</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-600">
+                    <a href="#banner" class="text-ocean-500 border-b-2 border-ocean-500 pb-1">Trang chủ</a>
+                    <a href="#destinations" class="hover:text-ocean-500 transition">Điểm đến</a>
+                    <a href="#why-us" class="hover:text-ocean-500 transition">Trải nghiệm</a>
+                    <a href="#experiences" class="hover:text-ocean-500 transition">Đặc sản</a>
+                    <a href="#faq" class="hover:text-ocean-500 transition">Cẩm nang</a>
+                    <a href="/" class="hover:text-ocean-500 transition" title="Mở bản đầy đủ có Bản đồ, Quiz & CMS">Bản đồ & CMS</a>
+                </nav>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2.5 sm:gap-3">
+                    <button onclick="document.getElementById('searchInputProvince').focus(); document.getElementById('banner').scrollIntoView();" title="Tìm kiếm nhanh" class="w-10 h-10 rounded-full hover:bg-ocean-50 text-slate-600 hover:text-ocean-500 flex items-center justify-center transition">
+                        <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    </button>
+
+                    <button onclick="openFavoritesModal()" title="Danh sách đã lưu" class="relative w-10 h-10 rounded-full hover:bg-ocean-50 text-slate-600 hover:text-ocean-500 flex items-center justify-center transition">
+                        <i class="fa-regular fa-heart text-base"></i>
+                        <span id="favCountBadge" class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-ocean-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                    </button>
+
+                    <span id="syncIndicator" class="hidden xl:inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-ocean-50 text-ocean-600 border border-ocean-200">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        Đang tải dữ liệu...
+                    </span>
+
+                    <a href="#contact" class="hidden sm:inline-flex items-center gap-2 bg-ocean-500 hover:bg-navy-800 text-white text-sm font-semibold px-5 py-2.5 rounded-full shadow-md shadow-ocean-500/25 transition">
+                        <span>Lên lịch trình</span>
+                    </a>
+
+                    <button id="mobileMenuBtn" class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 text-navy-800 flex items-center justify-center">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-white border-t border-slate-100 px-4 pt-3 pb-5 space-y-2 shadow-lg">
+            <a href="#banner" class="block py-2 px-3 rounded-lg bg-ocean-50 text-ocean-600 font-semibold text-sm">Trang chủ</a>
+            <a href="#destinations" class="block py-2 px-3 rounded-lg hover:bg-slate-50 text-slate-700 font-medium text-sm">Điểm đến yêu thích</a>
+            <a href="#why-us" class="block py-2 px-3 rounded-lg hover:bg-slate-50 text-slate-700 font-medium text-sm">Vì sao chọn chúng tôi</a>
+            <a href="#experiences" class="block py-2 px-3 rounded-lg hover:bg-slate-50 text-slate-700 font-medium text-sm">Đặc sản & Quán ăn</a>
+            <a href="#faq" class="block py-2 px-3 rounded-lg hover:bg-slate-50 text-slate-700 font-medium text-sm">Cẩm nang du lịch</a>
+            <a href="/" class="block py-2 px-3 rounded-lg hover:bg-slate-50 text-slate-700 font-medium text-sm">Bản đồ GPS, Quiz & CMS</a>
+            <a href="#contact" class="block py-2.5 px-4 rounded-full bg-ocean-500 text-white text-center font-semibold text-sm mt-2">Lên lịch trình ngay</a>
+        </div>
+    </header>
+
+    <!-- Offline Warning Banner (chỉ hiện nếu mở trực tiếp file mà chưa bật server) -->
+    <div id="serverWarningBanner" class="hidden fixed top-20 left-4 right-4 z-40 max-w-3xl mx-auto bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-4 shadow-lg text-sm flex items-center justify-between gap-3">
+        <div>
+            <strong>Chưa bật máy chủ!</strong> Hãy mở thư mục <code>AmThuc</code> và bấm đúp vào file <strong>MO_WEB.bat</strong> để tải đầy đủ dữ liệu & ảnh từ Google Sheet.
+        </div>
+        <button onclick="this.parentElement.classList.add('hidden')" class="text-amber-700 hover:text-amber-950 font-bold px-2">✕</button>
+    </div>
+
+    <!-- ==================== 2. HERO BANNER + FLOATING PILL SEARCH ==================== -->
+    <section id="banner" class="relative pt-28 pb-24 lg:pt-36 lg:pb-32 hero-bg-wrapper">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-sm border border-ocean-200 text-ocean-600 text-xs font-bold shadow-sm mb-5">
+                    <i class="fa-solid fa-plane-departure"></i>
+                    <span id="heroBadgeText">Khám phá 25 tỉnh thành & 129+ điểm đến</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-[54px] font-extrabold text-navy-900 leading-[1.15] tracking-tight mb-5">
+                    Hành Trình <br>
+                    <span class="text-ocean-500">Chinh Phục Việt Nam</span>
+                </h1>
+
+                <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-8 max-w-xl font-normal">
+                    Khám phá Du lịch & Ẩm thực Bản địa — Tra cứu cẩm nang điểm đến, thưởng thức đặc sản vùng miền và kết nối hệ thống quán ăn uy tín chuẩn vị địa phương.
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10 max-w-xl">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-ocean-100 text-ocean-500 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-navy-800">Thông tin xác thực</div>
+                            <div class="text-[11px] text-slate-500">Tọa độ & giá vé chuẩn</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-ocean-100 text-ocean-500 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-navy-800">Đồng bộ trực tiếp</div>
+                            <div class="text-[11px] text-slate-500">Dữ liệu từ Google Sheet</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white shadow-sm border border-ocean-100 text-ocean-500 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-utensils"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-navy-800">Chuẩn vị bản địa</div>
+                            <div class="text-[11px] text-slate-500" id="heroFoodBadge">199+ đặc sản vùng miền</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLOATING PILL SEARCH BAR -->
+            <div class="bg-white rounded-3xl lg:rounded-full p-3 sm:p-4 shadow-pill border border-slate-100 max-w-5xl mx-auto mt-4">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-0 items-center">
+                    <div class="lg:col-span-4 px-4 py-2 lg:border-r border-slate-200 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-ocean-50 text-ocean-500 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-location-dot"></i>
+                        </div>
+                        <div class="w-full">
+                            <label for="searchInputProvince" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Điểm đến / Tỉnh thành</label>
+                            <select id="searchInputProvince" class="w-full text-sm font-bold text-navy-800 bg-transparent focus:outline-none cursor-pointer">
+                                <option value="all">Tất cả tỉnh thành</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 px-4 py-2 lg:border-r border-slate-200 flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-full bg-ocean-50 text-ocean-500 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <div class="w-full">
+                            <label for="searchInputStyle" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Loại hình trải nghiệm</label>
+                            <select id="searchInputStyle" class="w-full text-sm font-bold text-navy-800 bg-transparent focus:outline-none cursor-pointer">
+                                <option value="all">Tất cả loại hình</option>
+                                <option value="Lịch sử">Lịch sử - Văn hóa - Tâm linh</option>
+                                <option value="Thiên nhiên">Thiên nhiên - Thắng cảnh</option>
+                                <option value="Mạo hiểm">Phượt - Mạo hiểm - Leo núi</option>
+                                <option value="Cộng đồng">Du lịch cộng đồng - Trải nghiệm</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 pl-4 pr-1 py-1 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                            <div class="w-9 h-9 rounded-full bg-ocean-50 text-ocean-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </div>
+                            <div class="w-full">
+                                <label for="searchKeyword" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">Từ khóa nhanh</label>
+                                <input type="text" id="searchKeyword" placeholder="Tràng An, Đồi A1, Phở..." class="w-full text-sm font-semibold text-navy-800 placeholder-slate-400 bg-transparent focus:outline-none">
+                            </div>
+                        </div>
+                        <button onclick="executeHeroSearch()" class="bg-ocean-500 hover:bg-navy-800 text-white font-bold text-sm px-6 py-3.5 rounded-full shadow-md shadow-ocean-500/30 transition flex items-center gap-2 shrink-0">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <span>Tìm kiếm</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. ĐIỂM ĐẾN YÊU THÍCH ==================== -->
+    <section id="destinations" class="py-16 lg:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-ocean-500 mb-2">
+                        <span>ĐIỂM ĐẾN NỔI BẬT</span>
+                        <span class="w-8 h-[2px] bg-ocean-500 inline-block"></span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-navy-900">Điểm Đến Yêu Thích</h2>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="inline-flex rounded-full bg-ocean-50 p-1 border border-ocean-100">
+                        <button id="btnViewPlaces" onclick="switchDestMode('places')" class="px-4 py-1.5 rounded-full text-xs font-bold bg-ocean-500 text-white shadow-sm transition">
+                            Danh thắng (<span id="countPlacesLabel">0</span>)
+                        </button>
+                        <button id="btnViewProvinces" onclick="switchDestMode('provinces')" class="px-4 py-1.5 rounded-full text-xs font-bold text-navy-800 hover:text-ocean-500 transition">
+                            Tỉnh thành (<span id="countProvincesLabel">0</span>)
+                        </button>
+                    </div>
+
+                    <button onclick="resetAllFilters()" class="text-sm font-bold text-ocean-500 hover:text-navy-800 inline-flex items-center gap-1.5 transition">
+                        <span>Xem tất cả</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="provincePillsContainer" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-4 mb-8"></div>
+
+            <div id="destinationsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+            <div id="loadMoreDestWrap" class="text-center mt-10 hidden">
+                <button onclick="loadMoreDestinations()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-ocean-500 text-ocean-500 hover:bg-ocean-500 hover:text-white font-bold text-sm transition">
+                    <span id="loadMoreDestText">Hiển thị thêm điểm đến</span>
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. VÌ SAO CHỌN CHÚNG TÔI ==================== -->
+    <section id="why-us" class="py-16 lg:py-24 why-choose-band relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                <div class="lg:col-span-5">
+                    <div class="text-xs font-extrabold uppercase tracking-widest text-ocean-500 mb-2">
+                        VÌ SAO CHỌN VỊ VIỆT & HÀNH TRÌNH
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-navy-900 leading-tight mb-5">
+                        Hơn Cả Một Nền Tảng <br>Du Lịch & Ẩm Thực
+                    </h2>
+                    <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-7">
+                        Chúng tôi kết nối dữ liệu thực địa từ từng cung đường Tây Bắc đến Đồng bằng sông Hồng, giúp bạn tra cứu chính xác tọa độ danh thắng, giá vé tham quan, mùa đặc sản ngon nhất và địa chỉ quán ăn chuẩn vị người bản xứ.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="#experiences" class="inline-flex items-center gap-2.5 bg-ocean-500 hover:bg-navy-800 text-white font-bold text-sm px-6 py-3.5 rounded-full shadow-lg shadow-ocean-500/25 transition">
+                            <span>Khám phá tinh hoa ẩm thực</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                        <a href="/" class="inline-flex items-center gap-2 bg-white hover:bg-ocean-50 text-navy-800 border border-ocean-200 font-bold text-sm px-5 py-3.5 rounded-full transition">
+                            <i class="fa-solid fa-map-pin text-ocean-500"></i>
+                            <span>Mở Bản đồ GPS & Quiz</span>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7">
+                    <div class="bg-white/80 backdrop-blur-md rounded-3xl p-6 sm:p-8 shadow-soft border border-white">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 pb-7 border-b border-slate-100">
+                            <div class="text-center p-3 rounded-2xl hover:bg-ocean-50/60 transition">
+                                <div class="w-12 h-12 rounded-2xl bg-ocean-50 text-ocean-500 flex items-center justify-center mx-auto mb-3 text-lg">
+                                    <i class="fa-solid fa-tags"></i>
+                                </div>
+                                <h3 class="font-bold text-navy-900 text-sm mb-1.5">Chi phí minh bạch</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">Cập nhật giá vé tham quan & giá đặc sản thực tế</p>
+                            </div>
+                            <div class="text-center p-3 rounded-2xl hover:bg-ocean-50/60 transition">
+                                <div class="w-12 h-12 rounded-2xl bg-ocean-50 text-ocean-500 flex items-center justify-center mx-auto mb-3 text-lg">
+                                    <i class="fa-solid fa-map-location-dot"></i>
+                                </div>
+                                <h3 class="font-bold text-navy-900 text-sm mb-1.5">Tọa độ chuẩn xác</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">Tích hợp chỉ đường Google Maps từng điểm đến</p>
+                            </div>
+                            <div class="text-center p-3 rounded-2xl hover:bg-ocean-50/60 transition">
+                                <div class="w-12 h-12 rounded-2xl bg-ocean-50 text-ocean-500 flex items-center justify-center mx-auto mb-3 text-lg">
+                                    <i class="fa-solid fa-bowl-rice"></i>
+                                </div>
+                                <h3 class="font-bold text-navy-900 text-sm mb-1.5">Ẩm thực bản địa</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">Quán ngon địa phương & cơ sở đóng gói làm quà</p>
+                            </div>
+                            <div class="text-center p-3 rounded-2xl hover:bg-ocean-50/60 transition">
+                                <div class="w-12 h-12 rounded-2xl bg-ocean-50 text-ocean-500 flex items-center justify-center mx-auto mb-3 text-lg">
+                                    <i class="fa-solid fa-route"></i>
+                                </div>
+                                <h3 class="font-bold text-navy-900 text-sm mb-1.5">Lịch trình linh hoạt</h3>
+                                <p class="text-xs text-slate-500 leading-relaxed">Gợi ý thời gian tham quan & mùa vụ lý tưởng</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-6">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-ocean-50 text-ocean-500 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-map"></i>
+                                </div>
+                                <div>
+                                    <div id="metricProvinces" class="text-lg font-extrabold text-navy-900">25</div>
+                                    <div class="text-[11px] font-medium text-slate-500">Tỉnh thành kết nối</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-ocean-50 text-ocean-500 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-mountain-sun"></i>
+                                </div>
+                                <div>
+                                    <div id="metricPlaces" class="text-lg font-extrabold text-navy-900">129</div>
+                                    <div class="text-[11px] font-medium text-slate-500">Điểm tham quan</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-ocean-50 text-ocean-500 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-utensils"></i>
+                                </div>
+                                <div>
+                                    <div id="metricDishes" class="text-lg font-extrabold text-navy-900">199</div>
+                                    <div class="text-[11px] font-medium text-slate-500">Món đặc sản</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-ocean-50 text-ocean-500 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-store"></i>
+                                </div>
+                                <div>
+                                    <div id="metricRestaurants" class="text-lg font-extrabold text-navy-900">219</div>
+                                    <div class="text-[11px] font-medium text-slate-500">Quán ăn gợi ý</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. ĐẶC SẢN & QUÁN ĂN GỢI Ý ==================== -->
+    <section id="experiences" class="py-16 lg:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-ocean-500 mb-2">
+                        <span>TRẢI NGHIỆM ẨM THỰC</span>
+                        <span class="w-8 h-[2px] bg-ocean-500 inline-block"></span>
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-navy-900">Đặc Sản & Quán Ăn Bản Địa</h2>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="tabDishes" onclick="switchFoodTab('dishes')" class="px-5 py-2.5 rounded-full text-sm font-bold bg-ocean-500 text-white shadow-md shadow-ocean-500/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-bowl-food"></i>
+                        <span>Món ngon đặc sản (<span id="countDishesTab">0</span>)</span>
+                    </button>
+                    <button id="tabRestaurants" onclick="switchFoodTab('restaurants')" class="px-5 py-2.5 rounded-full text-sm font-bold bg-ocean-50 text-navy-800 hover:bg-ocean-100 transition flex items-center gap-2">
+                        <i class="fa-solid fa-store"></i>
+                        <span>Quán ăn gợi ý (<span id="countRestTab">0</span>)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="foodGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+            <div id="loadMoreFoodWrap" class="text-center mt-10 hidden">
+                <button onclick="loadMoreFood()" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2 border-ocean-500 text-ocean-500 hover:bg-ocean-500 hover:text-white font-bold text-sm transition">
+                    <span id="loadMoreFoodText">Xem thêm</span>
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. CẢM NHẬN DU KHÁCH ==================== -->
+    <section class="py-16 bg-slate-50/70 border-y border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-end justify-between mb-10">
+                <div>
+                    <div class="text-xs font-extrabold uppercase tracking-widest text-ocean-500 mb-2">ĐÁNH GIÁ THỰC TẾ</div>
+                    <h2 class="text-3xl font-extrabold text-navy-900">Cảm Nhận Du Khách</h2>
+                </div>
+                <div class="hidden sm:flex items-center gap-1 text-amber-400 text-sm font-bold">
+                    <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                    <span class="text-navy-800 ml-1">4.9/5 từ cộng đồng xê dịch</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-soft border border-slate-100 flex flex-col justify-between">
+                    <p class="text-sm text-slate-600 italic leading-relaxed mb-6">
+                        "Nhờ tra cứu trên Vị Việt & Hành Trình mà chuyến đi Điện Biên của gia đình mình trọn vẹn hơn hẳn. Từ giờ mở cửa Bảo tàng Chiến thắng đến quán Pạ pỉnh tộp ở Phiêng Lơi đều chuẩn xác từng chi tiết!"
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=150&q=80" alt="Minh Anh" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <div class="text-sm font-bold text-navy-900">Nguyễn Minh Anh</div>
+                                <div class="text-xs text-slate-400">Hà Nội • Cung Điện Biên - A Pa Chải</div>
+                            </div>
+                        </div>
+                        <div class="text-amber-400 text-xs">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-soft border border-slate-100 flex flex-col justify-between">
+                    <p class="text-sm text-slate-600 italic leading-relaxed mb-6">
+                        "Giao diện rất trực quan, lọc theo từng tỉnh cực nhanh. Mình đã thử trekking Pu Ta Leng và ghé bản Sì Thâu Chải ở Lai Châu theo gợi ý trên trang, cảnh sắc săn mây đẹp ngoài sức tưởng tượng."
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Hoàng Nam" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <div class="text-sm font-bold text-navy-900">Trần Hoàng Nam</div>
+                                <div class="text-xs text-slate-400">TP. Hồ Chí Minh • Trekking Lai Châu</div>
+                            </div>
+                        </div>
+                        <div class="text-amber-400 text-xs">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-soft border border-slate-100 flex flex-col justify-between">
+                    <p class="text-sm text-slate-600 italic leading-relaxed mb-6">
+                        "Phần gợi ý quán ăn và đặc sản mua làm quà rất hữu ích. Mình mua được thịt trâu gác bếp hút chân không chuẩn vị Mường Thanh và nộm hoa ban đúng mùa tháng 3."
+                    </p>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                        <div class="flex items-center gap-3">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" alt="Thu Thảo" class="w-10 h-10 rounded-full object-cover">
+                            <div>
+                                <div class="text-sm font-bold text-navy-900">Lê Thu Thảo</div>
+                                <div class="text-xs text-slate-400">Đà Nẵng • Foodtour Tây Bắc</div>
+                            </div>
+                        </div>
+                        <div class="text-amber-400 text-xs">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. CẨM NANG & FORM LÊN LỊCH TRÌNH ==================== -->
+    <section id="faq" class="py-16 lg:py-24 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <div class="lg:col-span-6">
+                    <div class="text-xs font-extrabold uppercase tracking-widest text-ocean-500 mb-2">CẨM NANG XÊ DỊCH</div>
+                    <h2 class="text-3xl font-extrabold text-navy-900 mb-6">Kinh Nghiệm Du Lịch & Ẩm Thực</h2>
+
+                    <div class="space-y-3" id="faqAccordion">
+                        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                            <button onclick="toggleFaq(1)" class="w-full px-5 py-4 text-left font-bold text-navy-900 text-sm flex items-center justify-between bg-ocean-50/50">
+                                <span>1. Thời điểm nào đẹp nhất để khám phá Điện Biên & Lai Châu?</span>
+                                <i id="faqIcon1" class="fa-solid fa-chevron-up text-ocean-500 text-xs"></i>
+                            </button>
+                            <div id="faqBody1" class="px-5 py-4 text-sm text-slate-600 leading-relaxed bg-white">
+                                Mùa xuân (tháng 1 – tháng 4) là mùa hoa ban, hoa mận nở trắng núi rừng và cũng là mùa măng đắng, nộm hoa ban tươi ngon nhất. Tháng 9 – tháng 10 là mùa lúa chín vàng rực trên cánh đồng Mường Thanh và Mù Cang Chải.
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                            <button onclick="toggleFaq(2)" class="w-full px-5 py-4 text-left font-bold text-navy-900 text-sm flex items-center justify-between hover:bg-slate-50 transition">
+                                <span>2. Thủ tục cần lưu ý khi chinh phục Cực Tây A Pa Chải?</span>
+                                <i id="faqIcon2" class="fa-solid fa-chevron-down text-ocean-500 text-xs"></i>
+                            </button>
+                            <div id="faqBody2" class="hidden px-5 py-4 text-sm text-slate-600 leading-relaxed bg-white border-t border-slate-100">
+                                Cực Tây A Pa Chải (Mốc 0, xã Sín Thâu, Mường Nhé) thuộc khu vực biên giới nên miễn phí vé tham quan, nhưng du khách cần mang theo CCCD/Hộ chiếu bản gốc để đăng ký tại Đồn biên phòng A Pa Chải trước khi leo mốc.
+                            </div>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                            <button onclick="toggleFaq(3)" class="w-full px-5 py-4 text-left font-bold text-navy-900 text-sm flex items-center justify-between hover:bg-slate-50 transition">
+                                <span>3. Đặc sản vùng cao nào nên mua làm quà & cách bảo quản?</span>
+                                <i id="faqIcon3" class="fa-solid fa-chevron-down text-ocean-500 text-xs"></i>
+                            </button>
+                            <div id="faqBody3" class="hidden px-5 py-4 text-sm text-slate-600 leading-relaxed bg-white border-t border-slate-100">
+                                Thịt trâu gác bếp, gạo nếp nương Mường Thanh, sâu chít, mắc khén và hạt dỗi là những đặc sản nổi tiếng nhất. Nên chọn các cơ sở đóng gói hút chân không (như Thịt khô Hải Tiệp) để bảo quản được lâu khi di chuyển.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="contact" class="lg:col-span-6">
+                    <div class="bg-ocean-50/70 border border-ocean-100 rounded-3xl p-6 sm:p-8 shadow-soft">
+                        <div class="text-xs font-extrabold uppercase tracking-widest text-ocean-500 mb-1">TƯ VẤN LỊCH TRÌNH MIỄN PHÍ</div>
+                        <h3 class="text-2xl font-extrabold text-navy-900 mb-2">Thiết Kế Hành Trình Riêng</h3>
+                        <p class="text-xs sm:text-sm text-slate-600 mb-6">Điền thông tin điểm đến mong muốn, đội ngũ Vị Việt & Hành Trình sẽ gửi gợi ý cung đường và danh sách quán ngon chi tiết.</p>
+
+                        <form id="tripPlannerForm" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-navy-800 mb-1.5">Họ và tên *</label>
+                                    <input type="text" id="planName" required placeholder="Nguyễn Văn A" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ocean-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-navy-800 mb-1.5">Số điện thoại / Zalo *</label>
+                                    <input type="tel" id="planPhone" required placeholder="0912 xxx xxx" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ocean-500">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-navy-800 mb-1.5">Tỉnh thành muốn đến</label>
+                                    <select id="planProvince" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ocean-500"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-navy-800 mb-1.5">Thời gian dự kiến</label>
+                                    <input type="text" id="planDays" placeholder="VD: 3 ngày 2 đêm" class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ocean-500">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-navy-800 mb-1.5">Yêu cầu trải nghiệm (Ẩm thực, săn mây, di tích...)</label>
+                                <textarea id="planNote" rows="3" placeholder="Chia sẻ sở thích chuyến đi của bạn..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:border-ocean-500"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full bg-ocean-500 hover:bg-navy-800 text-white font-bold text-sm py-3.5 rounded-full shadow-lg shadow-ocean-500/25 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Gửi yêu cầu tư vấn lịch trình</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. FOOTER XANH DƯƠNG ĐẬM ==================== -->
+    <footer class="bg-navy-900 text-slate-300 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-navy-700">
+                <div>
+                    <a href="#banner" class="flex items-center gap-2.5 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center overflow-hidden">
+                            <img src="assets/logo.png" alt="Logo Vị Việt & Hành Trình" class="w-full h-full object-contain">
+                        </div>
+                        <span class="font-extrabold text-lg text-white">Vị Việt <span class="text-sky-400">& Hành Trình</span></span>
+                    </a>
+                    <p class="text-xs text-slate-400 leading-relaxed mb-5">
+                        Nền tảng trực tuyến chuyên sâu quảng bá du lịch, văn hóa và ẩm thực đặc trưng tại các tỉnh thành Việt Nam. Đồng hành cùng bạn trên mọi cung đường khám phá.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Khám phá</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#destinations" class="hover:text-sky-400 transition">Điểm đến yêu thích</a></li>
+                        <li><a href="#experiences" class="hover:text-sky-400 transition">Đặc sản vùng miền</a></li>
+                        <li><a href="#experiences" onclick="switchFoodTab('restaurants')" class="hover:text-sky-400 transition">Quán ăn bản địa gợi ý</a></li>
+                        <li><a href="#faq" class="hover:text-sky-400 transition">Cẩm nang kinh nghiệm</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Tỉnh thành nổi bật</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#destinations" onclick="selectProvinceFilter('1')" class="hover:text-sky-400 transition">Du lịch & Ẩm thực Điện Biên</a></li>
+                        <li><a href="#destinations" onclick="selectProvinceFilter('2')" class="hover:text-sky-400 transition">Du lịch & Ẩm thực Lai Châu</a></li>
+                        <li><a href="#destinations" onclick="selectProvinceFilter('3')" class="hover:text-sky-400 transition">Du lịch & Ẩm thực Lào Cai</a></li>
+                        <li><a href="#destinations" onclick="selectProvinceFilter('25')" class="hover:text-sky-400 transition">Du lịch & Ẩm thực Ninh Bình</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider mb-4">Liên hệ hỗ trợ</h4>
+                    <ul class="space-y-3 text-xs">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-location-dot text-sky-400 mt-0.5"></i><span>Hà Nội, Việt Nam</span></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-phone text-sky-400"></i><a href="tel:+84773456718" class="hover:text-sky-400">(+84) 773 456 718</a></li>
+                        <li class="flex items-center gap-2.5"><i class="fa-solid fa-envelope text-sky-400"></i><a href="mailto:cskh@viviethanhtrinh.vn" class="hover:text-sky-400">cskh@viviethanhtrinh.vn</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-3">
+                <div>© 2026 Vị Việt & Hành Trình. All Rights Reserved.</div>
+                <div>Dữ liệu đồng bộ trực tiếp từ Google Sheets</div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== DETAIL MODAL ==================== -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-100">
+            <div class="relative h-64 sm:h-72 bg-slate-200">
+                <img id="modalImg" src="" alt="" class="w-full h-full object-cover">
+                <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-navy-900 flex items-center justify-center shadow-md transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <span id="modalBadge" class="absolute top-4 left-4 px-3.5 py-1.5 rounded-full bg-ocean-500 text-white text-xs font-bold shadow"></span>
+            </div>
+            <div class="p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span id="modalMeta1" class="text-xs font-bold text-ocean-500 uppercase tracking-wider"></span>
+                    <span id="modalPrice" class="px-3 py-1 rounded-full bg-ocean-50 text-ocean-600 text-xs font-extrabold"></span>
+                </div>
+                <h3 id="modalTitle" class="text-2xl font-extrabold text-navy-900 mb-3"></h3>
+                <p id="modalDesc" class="text-sm text-slate-600 leading-relaxed whitespace-pre-line mb-5"></p>
+
+                <div class="bg-slate-50 rounded-2xl p-4 space-y-2 text-xs text-slate-600 mb-5 border border-slate-100">
+                    <div class="flex items-start gap-2">
+                        <i class="fa-solid fa-location-dot text-ocean-500 mt-0.5"></i>
+                        <span id="modalAddress" class="font-medium"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-ocean-500"></i>
+                        <span id="modalExtra"></span>
+                    </div>
+                </div>
+
+                <div id="modalRelatedBox" class="hidden mb-6">
+                    <h4 id="modalRelatedTitle" class="text-xs font-extrabold uppercase tracking-wider text-navy-800 mb-2.5"></h4>
+                    <div id="modalRelatedList" class="space-y-2"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <button onclick="closeDetailModal()" class="px-5 py-2.5 rounded-full border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">
+                        Đóng cửa sổ
+                    </button>
+                    <a id="modalMapLink" href="#" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-ocean-500 hover:bg-navy-800 text-white text-xs font-bold px-6 py-3 rounded-full shadow-md transition">
+                        <i class="fa-solid fa-diamond-turn-right"></i>
+                        <span>Mở chỉ đường Google Maps</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FAVORITES MODAL ==================== -->
+    <div id="favModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+                <h3 class="text-lg font-extrabold text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-heart text-red-500"></i>
+                    <span>Hành Trình Đã Lưu</span>
+                </h3>
+                <button onclick="closeFavoritesModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="favListContainer" class="space-y-3 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-navy-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-semibold border border-navy-700">
+            <i class="fa-solid fa-circle-check text-sky-400 text-base"></i>
+            <span id="toastText">Thông báo</span>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT: ĐỌC DỮ LIỆU THẬT TỪ SERVER / GOOGLE SHEET ==================== -->
+    <script>
+        const FALLBACK_PLACE_IMGS = [
+            "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80",
+            "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=900&q=80"
+        ];
+        const FALLBACK_FOOD_IMGS = [
+            "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1598103442097-8b74394b95c6?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80",
+            "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=800&q=80"
+        ];
+
+        let DB = {
+            tinh_thanh: [],
+            dia_diem_du_lich: [],
+            dac_san_am_thuc: [],
+            quan_an: [],
+            mon_an_quan_an: []
+        };
+
+        let state = {
+            selectedProvince: "all",
+            selectedStyle: "all",
+            keyword: "",
+            destMode: "places",
+            destLimit: 8,
+            foodTab: "dishes",
+            foodLimit: 8,
+            favorites: JSON.parse(localStorage.getItem("viviet_favorites_v2") || "[]")
+        };
+
+        function esc(value) {
+            return String(value ?? "").replace(/[&<>"']/g, ch => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[ch]));
+        }
+
+        function normalizeText(value) {
+            return String(value ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+        }
+
+        function resolveImageUrl(link, fallbackPool, seedId) {
+            const fallback = fallbackPool[Math.abs(Number(seedId) || 0) % fallbackPool.length];
+            if (!link) return fallback;
+            if (link.includes("drive.google.com")) {
+                const match = link.match(/\/d\/([a-zA-Z0-9_-]+)/) || link.match(/id=([a-zA-Z0-9_-]+)/);
+                if (match && match[1]) {
+                    return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w900`;
+                }
+            }
+            if (/^https?:\/\//i.test(link)) return link;
+            return fallback;
+        }
+
+        function getProvince(id) {
+            return DB.tinh_thanh.find(p => String(p.id_tinh) === String(id));
+        }
+
+        function getProvinceName(id) {
+            const p = getProvince(id);
+            return p ? p.ten_tinh : "Việt Nam";
+        }
+
+        function getRestaurantDishes(restId) {
+            const links = DB.mon_an_quan_an.filter(l => String(l.id_quan_an) === String(restId));
+            return links.map(l => {
+                const dish = DB.dac_san_am_thuc.find(d => String(d.id_mon_an) === String(l.id_mon_an));
+                return dish ? { dish, mode: l.hinh_thuc_trai_nghiem || "Ăn tại chỗ" } : null;
+            }).filter(Boolean);
+        }
+
+        function getRestaurantProvinceId(restId) {
+            const dishes = getRestaurantDishes(restId);
+            return dishes.length ? String(dishes[0].dish.id_tinh) : null;
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById("toastBox");
+            document.getElementById("toastText").textContent = msg;
+            box.classList.remove("translate-y-20", "opacity-0");
+            setTimeout(() => box.classList.add("translate-y-20", "opacity-0"), 3000);
+        }
+
+        async function loadDataFromServer() {
+            const apiBases = location.protocol === "file:" ? ["http://localhost:3000"] : ["", "http://localhost:3000"];
+            let loaded = false;
+
+            for (const base of apiBases) {
+                try {
+                    const res = await fetch(`${base}/api/data`);
+                    if (!res.ok) continue;
+                    DB = await res.json();
+                    loaded = true;
+                    break;
+                } catch (e) { /* try next */ }
+            }
+
+            if (!loaded) {
+                document.getElementById("serverWarningBanner").classList.remove("hidden");
+                document.getElementById("syncIndicator").innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Chưa bật MO_WEB.bat`;
+                return;
+            }
+
+            document.getElementById("syncIndicator").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Live Google Sheets`;
+            document.getElementById("heroBadgeText").textContent = `Khám phá ${DB.tinh_thanh.length} tỉnh thành & ${DB.dia_diem_du_lich.length} điểm đến`;
+            document.getElementById("heroFoodBadge").textContent = `${DB.dac_san_am_thuc.length} đặc sản vùng miền`;
+            document.getElementById("metricProvinces").textContent = DB.tinh_thanh.length;
+            document.getElementById("metricPlaces").textContent = DB.dia_diem_du_lich.length;
+            document.getElementById("metricDishes").textContent = DB.dac_san_am_thuc.length;
+            document.getElementById("metricRestaurants").textContent = DB.quan_an.length;
+
+            populateDropdowns();
+            renderAll();
+        }
+
+        function populateDropdowns() {
+            const select = document.getElementById("searchInputProvince");
+            const planSelect = document.getElementById("planProvince");
+            select.innerHTML = `<option value="all">Tất cả tỉnh thành (${DB.tinh_thanh.length} tỉnh)</option>`;
+            planSelect.innerHTML = "";
+            DB.tinh_thanh.forEach(p => {
+                const regionText = p.vung_mien ? ` (${p.vung_mien})` : "";
+                select.innerHTML += `<option value="${p.id_tinh}">${esc(p.ten_tinh)}${esc(regionText)}</option>`;
+                planSelect.innerHTML += `<option value="${esc(p.ten_tinh)}">${esc(p.ten_tinh)}</option>`;
+            });
+        }
+
+        function renderProvincePills() {
+            const container = document.getElementById("provincePillsContainer");
+            let html = `
+                <button onclick="selectProvinceFilter('all')" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${state.selectedProvince === 'all' ? 'bg-ocean-500 text-white shadow-md shadow-ocean-500/20' : 'bg-ocean-50 text-navy-800 hover:bg-ocean-100'}">
+                    Tất cả (${DB.tinh_thanh.length})
+                </button>`;
+            DB.tinh_thanh.forEach(p => {
+                const active = state.selectedProvince === String(p.id_tinh);
+                html += `
+                    <button onclick="selectProvinceFilter('${p.id_tinh}')" class="shrink-0 px-4 py-2 rounded-full text-xs font-bold transition ${active ? 'bg-ocean-500 text-white shadow-md shadow-ocean-500/20' : 'bg-slate-100 text-slate-600 hover:bg-ocean-50 hover:text-ocean-600'}">
+                        ${esc(p.ten_tinh)}
+                    </button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function renderDestinationsSection() {
+            const grid = document.getElementById("destinationsGrid");
+            const loadMoreWrap = document.getElementById("loadMoreDestWrap");
+
+            document.getElementById("countPlacesLabel").textContent = DB.dia_diem_du_lich.length;
+            document.getElementById("countProvincesLabel").textContent = DB.tinh_thanh.length;
+
+            const kw = normalizeText(state.keyword);
+
+            if (state.destMode === "provinces") {
+                const list = DB.tinh_thanh.filter(p => {
+                    if (state.selectedProvince !== "all" && String(p.id_tinh) !== state.selectedProvince) return false;
+                    if (kw && !normalizeText(`${p.ten_tinh} ${p.vung_mien || ""} ${p.mo_ta_chung || ""}`).includes(kw)) return false;
+                    return true;
+                });
+
+                loadMoreWrap.classList.add("hidden");
+                grid.innerHTML = list.map(p => {
+                    const isFav = state.favorites.some(f => f.uid === `prov-${p.id_tinh}`);
+                    const img = resolveImageUrl(p.link_anh_dai_dien, FALLBACK_PLACE_IMGS, p.id_tinh);
+                    const fallbackImg = FALLBACK_PLACE_IMGS[p.id_tinh % FALLBACK_PLACE_IMGS.length];
+                    const placeCount = DB.dia_diem_du_lich.filter(d => d.id_tinh === p.id_tinh).length;
+                    const foodCount = DB.dac_san_am_thuc.filter(f => f.id_tinh === p.id_tinh).length;
+                    return `
+                        <div onclick="selectProvinceFilter('${p.id_tinh}'); switchDestMode('places');" class="group relative h-80 rounded-2xl overflow-hidden shadow-soft hover:shadow-card-hover transition-all duration-300 cursor-pointer">
+                            <img src="${esc(img)}" alt="${esc(p.ten_tinh)}" loading="lazy" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 dest-card-overlay"></div>
+                            <button onclick="event.stopPropagation(); toggleFavorite('prov-${p.id_tinh}', '${esc(p.ten_tinh)}', '${esc(p.vung_mien || 'Việt Nam')}', '${esc(img)}')" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-600 flex items-center justify-center shadow transition">
+                                <i class="${isFav ? 'fa-solid heart-active' : 'fa-regular'} fa-heart text-sm"></i>
+                            </button>
+                            <div class="absolute bottom-0 left-0 right-0 p-5 text-white">
+                                <h3 class="text-lg font-extrabold leading-snug mb-1">${esc(p.ten_tinh)}</h3>
+                                <div class="text-xs text-slate-200 flex items-center gap-1.5 mb-3">
+                                    <i class="fa-solid fa-location-dot text-sky-400"></i>
+                                    <span class="truncate">${esc(p.vung_mien || "Miền Bắc Việt Nam")}</span>
+                                </div>
+                                <div class="flex items-center justify-between pt-2.5 border-t border-white/15 text-xs">
+                                    <span class="text-slate-200"><i class="fa-solid fa-mountain-sun text-sky-300 mr-1"></i>${placeCount} điểm đến</span>
+                                    <span class="font-extrabold text-sky-300">${foodCount} đặc sản</span>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join("");
+                return;
+            }
+
+            const styleKw = normalizeText(state.selectedStyle);
+            const filtered = DB.dia_diem_du_lich.filter(d => {
+                if (state.selectedProvince !== "all" && String(d.id_tinh) !== state.selectedProvince) return false;
+                if (state.selectedStyle !== "all" && !normalizeText(d.nhom_phong_cach || "").includes(styleKw)) return false;
+                if (kw && !normalizeText(`${d.ten_dia_diem} ${d.dia_chi_cu_the || ""} ${d.nhom_phong_cach || ""} ${d.mo_ta_chi_tiet || ""}`).includes(kw)) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-12 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                        <i class="fa-solid fa-map-pin text-3xl text-slate-300 mb-3"></i>
+                        <p class="text-slate-600 font-semibold text-sm">Không tìm thấy địa điểm phù hợp với bộ lọc hiện tại.</p>
+                        <button onclick="resetAllFilters()" class="mt-3 text-xs font-bold text-ocean-500 hover:underline">Đặt lại bộ lọc</button>
+                    </div>`;
+                loadMoreWrap.classList.add("hidden");
+                return;
+            }
+
+            const visibleList = filtered.slice(0, state.destLimit);
+            if (filtered.length > state.destLimit) {
+                loadMoreWrap.classList.remove("hidden");
+                document.getElementById("loadMoreDestText").textContent = `Hiển thị thêm (${filtered.length - state.destLimit} điểm đến còn lại)`;
+            } else {
+                loadMoreWrap.classList.add("hidden");
+            }
+
+            grid.innerHTML = visibleList.map(d => {
+                const isFav = state.favorites.some(f => f.uid === `dest-${d.id_dia_diem}`);
+                const provName = getProvinceName(d.id_tinh);
+                const img = resolveImageUrl(d.link_anh, FALLBACK_PLACE_IMGS, d.id_dia_diem);
+                const fallbackImg = FALLBACK_PLACE_IMGS[d.id_dia_diem % FALLBACK_PLACE_IMGS.length];
+                const duration = d.thoi_gian_phut ? `${d.thoi_gian_phut}${/tiếng|ngày|phút/i.test(d.thoi_gian_phut) ? "" : " phút"}` : "Tự do";
+                return `
+                    <div onclick="openDestinationDetail(${d.id_dia_diem})" class="group relative h-80 rounded-2xl overflow-hidden shadow-soft hover:shadow-card-hover transition-all duration-300 cursor-pointer">
+                        <img src="${esc(img)}" alt="${esc(d.ten_dia_diem)}" loading="lazy" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute inset-0 dest-card-overlay"></div>
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-navy-900/75 backdrop-blur-sm text-white text-[11px] font-semibold">
+                            ${esc(duration)}
+                        </span>
+                        <button onclick="event.stopPropagation(); toggleFavorite('dest-${d.id_dia_diem}', '${esc(d.ten_dia_diem)}', '${esc(provName)}', '${esc(img)}')" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white text-slate-600 flex items-center justify-center shadow transition">
+                            <i class="${isFav ? 'fa-solid heart-active' : 'fa-regular'} fa-heart text-sm"></i>
+                        </button>
+                        <div class="absolute bottom-0 left-0 right-0 p-5 text-white">
+                            <h3 class="text-base font-extrabold leading-snug line-clamp-2 mb-1.5 group-hover:text-sky-300 transition">${esc(d.ten_dia_diem)}</h3>
+                            <div class="text-xs text-slate-200 flex items-center gap-1.5 mb-3">
+                                <i class="fa-solid fa-location-dot text-sky-400"></i>
+                                <span>${esc(provName)}</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-white/15 text-xs">
+                                <span class="text-slate-200 truncate">${esc(d.nhom_phong_cach || "Danh thắng")}</span>
+                                <span class="font-extrabold text-sky-300 shrink-0 max-w-[120px] truncate">${esc(d.gia_ve || "Miễn phí")}</span>
+                            </div>
+                        </div>
+                    </div>`;
+            }).join("");
+        }
+
+        function renderFoodSection() {
+            const grid = document.getElementById("foodGrid");
+            const loadMoreWrap = document.getElementById("loadMoreFoodWrap");
+            const kw = normalizeText(state.keyword);
+
+            const filteredDishes = DB.dac_san_am_thuc.filter(m => {
+                if (state.selectedProvince !== "all" && String(m.id_tinh) !== state.selectedProvince) return false;
+                if (kw && !normalizeText(`${m.ten_mon} ${m.nhom_phan_loai || ""} ${m.nguyen_lieu_mui_vi || ""}`).includes(kw)) return false;
+                return true;
+            });
+
+            const filteredRestaurants = DB.quan_an.filter(r => {
+                const restDishes = getRestaurantDishes(r.id_quan_an);
+                if (state.selectedProvince !== "all") {
+                    const matchProv = restDishes.some(x => String(x.dish.id_tinh) === state.selectedProvince);
+                    if (!matchProv) return false;
+                }
+                if (kw) {
+                    const dishNames = restDishes.map(x => x.dish.ten_mon).join(" ");
+                    if (!normalizeText(`${r.ten_quan} ${r.dia_chi_cu_the || ""} ${dishNames}`).includes(kw)) return false;
+                }
+                return true;
+            });
+
+            document.getElementById("countDishesTab").textContent = filteredDishes.length;
+            document.getElementById("countRestTab").textContent = filteredRestaurants.length;
+
+            if (state.foodTab === "dishes") {
+                if (!filteredDishes.length) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">Không có đặc sản phù hợp với bộ lọc hiện tại.</div>`;
+                    loadMoreWrap.classList.add("hidden");
+                    return;
+                }
+                const visible = filteredDishes.slice(0, state.foodLimit);
+                if (filteredDishes.length > state.foodLimit) {
+                    loadMoreWrap.classList.remove("hidden");
+                    document.getElementById("loadMoreFoodText").textContent = `Xem thêm đặc sản (${filteredDishes.length - state.foodLimit} món còn lại)`;
+                } else {
+                    loadMoreWrap.classList.add("hidden");
+                }
+
+                grid.innerHTML = visible.map(m => {
+                    const isFav = state.favorites.some(f => f.uid === `dish-${m.id_mon_an}`);
+                    const provName = getProvinceName(m.id_tinh);
+                    const img = resolveImageUrl(m.link_anh, FALLBACK_FOOD_IMGS, m.id_mon_an);
+                    const fallbackImg = FALLBACK_FOOD_IMGS[m.id_mon_an % FALLBACK_FOOD_IMGS.length];
+                    const restCount = DB.mon_an_quan_an.filter(l => l.id_mon_an === m.id_mon_an).length;
+                    return `
+                        <div onclick="openDishDetail(${m.id_mon_an})" class="group bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card-hover border border-slate-100 transition-all duration-300 flex flex-col cursor-pointer">
+                            <div class="relative h-48 overflow-hidden bg-slate-100">
+                                <img src="${esc(img)}" alt="${esc(m.ten_mon)}" loading="lazy" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/95 text-navy-800 text-[11px] font-bold shadow-sm max-w-[160px] truncate">
+                                    ${esc(m.nhom_phan_loai || "Đặc sản")}
+                                </span>
+                                <button onclick="event.stopPropagation(); toggleFavorite('dish-${m.id_mon_an}', '${esc(m.ten_mon)}', 'Đặc sản ${esc(provName)}', '${esc(img)}')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 text-slate-600 flex items-center justify-center shadow-sm">
+                                    <i class="${isFav ? 'fa-solid heart-active' : 'fa-regular'} fa-heart text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="p-4 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <h3 class="font-extrabold text-navy-900 text-base mb-1 group-hover:text-ocean-500 transition line-clamp-1">${esc(m.ten_mon)}</h3>
+                                    <div class="text-xs text-slate-500 flex items-center gap-1.5 mb-2.5">
+                                        <i class="fa-solid fa-location-dot text-ocean-500"></i>
+                                        <span class="truncate">${esc(provName)} • ${esc(m.mua_thoi_diem || "Quanh năm")}</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">${esc(m.nguyen_lieu_mui_vi || "")}</p>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 text-xs">
+                                    <span class="text-slate-500 shrink-0"><i class="fa-solid fa-store text-ocean-500 mr-1"></i>${restCount} quán</span>
+                                    <span class="font-extrabold text-ocean-500 truncate">${esc(m.gia_tham_khao || "Liên hệ")}</span>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join("");
+            } else {
+                if (!filteredRestaurants.length) {
+                    grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-sm">Không có quán ăn phù hợp với bộ lọc hiện tại.</div>`;
+                    loadMoreWrap.classList.add("hidden");
+                    return;
+                }
+                const visible = filteredRestaurants.slice(0, state.foodLimit);
+                if (filteredRestaurants.length > state.foodLimit) {
+                    loadMoreWrap.classList.remove("hidden");
+                    document.getElementById("loadMoreFoodText").textContent = `Xem thêm quán ăn (${filteredRestaurants.length - state.foodLimit} quán còn lại)`;
+                } else {
+                    loadMoreWrap.classList.add("hidden");
+                }
+
+                grid.innerHTML = visible.map(r => {
+                    const isFav = state.favorites.some(f => f.uid === `rest-${r.id_quan_an}`);
+                    const restDishes = getRestaurantDishes(r.id_quan_an);
+                    const primaryDish = restDishes[0]?.dish;
+                    const primaryMode = restDishes[0]?.mode || "Ăn tại chỗ";
+                    const provName = primaryDish ? getProvinceName(primaryDish.id_tinh) : "Miền Bắc";
+                    const img = resolveImageUrl(r.link_anh || primaryDish?.link_anh, FALLBACK_FOOD_IMGS, r.id_quan_an);
+                    const fallbackImg = FALLBACK_FOOD_IMGS[r.id_quan_an % FALLBACK_FOOD_IMGS.length];
+                    return `
+                        <div onclick="openRestaurantDetail(${r.id_quan_an})" class="group bg-white rounded-2xl overflow-hidden shadow-soft hover:shadow-card-hover border border-slate-100 transition-all duration-300 flex flex-col cursor-pointer">
+                            <div class="relative h-48 overflow-hidden bg-slate-100">
+                                <img src="${esc(img)}" alt="${esc(r.ten_quan)}" loading="lazy" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-ocean-500 text-white text-[11px] font-bold shadow-sm max-w-[180px] truncate">
+                                    ${esc(primaryDish ? primaryDish.ten_mon : "Quán đặc sản")}
+                                </span>
+                                <button onclick="event.stopPropagation(); toggleFavorite('rest-${r.id_quan_an}', '${esc(r.ten_quan)}', '${esc(provName)}', '${esc(img)}')" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 text-slate-600 flex items-center justify-center shadow-sm">
+                                    <i class="${isFav ? 'fa-solid heart-active' : 'fa-regular'} fa-heart text-xs"></i>
+                                </button>
+                            </div>
+                            <div class="p-4 flex-1 flex flex-col justify-between">
+                                <div>
+                                    <h3 class="font-extrabold text-navy-900 text-base mb-1 group-hover:text-ocean-500 transition line-clamp-1">${esc(r.ten_quan)}</h3>
+                                    <div class="text-xs text-slate-500 flex items-start gap-1.5 mb-2">
+                                        <i class="fa-solid fa-location-dot text-ocean-500 mt-0.5"></i>
+                                        <span class="line-clamp-2">${esc(r.dia_chi_cu_the || provName)}</span>
+                                    </div>
+                                    <div class="inline-block px-2.5 py-1 rounded-lg bg-ocean-50 text-ocean-600 text-[11px] font-semibold mb-3 max-w-full truncate">
+                                        ${esc(primaryMode)}
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+                                    <span class="text-slate-500">${esc(provName)}</span>
+                                    <span class="font-extrabold text-ocean-500">${restDishes.length} đặc sản</span>
+                                </div>
+                            </div>
+                        </div>`;
+                }).join("");
+            }
+        }
+
+        function selectProvinceFilter(provId) {
+            state.selectedProvince = String(provId);
+            state.destLimit = 8;
+            state.foodLimit = 8;
+            document.getElementById("searchInputProvince").value = state.selectedProvince;
+            renderAll();
+        }
+
+        function switchDestMode(mode) {
+            state.destMode = mode;
+            const btnPlaces = document.getElementById("btnViewPlaces");
+            const btnProvinces = document.getElementById("btnViewProvinces");
+            if (mode === "places") {
+                btnPlaces.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-ocean-500 text-white shadow-sm transition";
+                btnProvinces.className = "px-4 py-1.5 rounded-full text-xs font-bold text-navy-800 hover:text-ocean-500 transition";
+            } else {
+                btnProvinces.className = "px-4 py-1.5 rounded-full text-xs font-bold bg-ocean-500 text-white shadow-sm transition";
+                btnPlaces.className = "px-4 py-1.5 rounded-full text-xs font-bold text-navy-800 hover:text-ocean-500 transition";
+            }
+            renderDestinationsSection();
+        }
+
+        function switchFoodTab(tab) {
+            state.foodTab = tab;
+            state.foodLimit = 8;
+            const tabDishes = document.getElementById("tabDishes");
+            const tabRest = document.getElementById("tabRestaurants");
+            if (tab === "dishes") {
+                tabDishes.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-ocean-500 text-white shadow-md shadow-ocean-500/20 transition flex items-center gap-2";
+                tabRest.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-ocean-50 text-navy-800 hover:bg-ocean-100 transition flex items-center gap-2";
+            } else {
+                tabRest.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-ocean-500 text-white shadow-md shadow-ocean-500/20 transition flex items-center gap-2";
+                tabDishes.className = "px-5 py-2.5 rounded-full text-sm font-bold bg-ocean-50 text-navy-800 hover:bg-ocean-100 transition flex items-center gap-2";
+            }
+            renderFoodSection();
+        }
+
+        function executeHeroSearch() {
+            state.selectedProvince = document.getElementById("searchInputProvince").value;
+            state.selectedStyle = document.getElementById("searchInputStyle").value;
+            state.keyword = document.getElementById("searchKeyword").value.trim();
+            state.destMode = "places";
+            state.destLimit = 16;
+            state.foodLimit = 16;
+            renderAll();
+            document.getElementById("destinations").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function resetAllFilters() {
+            state.selectedProvince = "all";
+            state.selectedStyle = "all";
+            state.keyword = "";
+            state.destLimit = 8;
+            state.foodLimit = 8;
+            document.getElementById("searchInputProvince").value = "all";
+            document.getElementById("searchInputStyle").value = "all";
+            document.getElementById("searchKeyword").value = "";
+            renderAll();
+        }
+
+        function loadMoreDestinations() {
+            state.destLimit += 12;
+            renderDestinationsSection();
+        }
+
+        function loadMoreFood() {
+            state.foodLimit += 12;
+            renderFoodSection();
+        }
+
+        function openDestinationDetail(id) {
+            const d = DB.dia_diem_du_lich.find(item => item.id_dia_diem === id);
+            if (!d) return;
+            const provName = getProvinceName(d.id_tinh);
+            const img = resolveImageUrl(d.link_anh, FALLBACK_PLACE_IMGS, d.id_dia_diem);
+            document.getElementById("modalImg").src = img;
+            document.getElementById("modalBadge").textContent = provName;
+            document.getElementById("modalMeta1").textContent = d.nhom_phong_cach || "Địa điểm du lịch";
+            document.getElementById("modalPrice").textContent = `Giá vé: ${d.gia_ve || "Miễn phí"}`;
+            document.getElementById("modalTitle").textContent = d.ten_dia_diem;
+            document.getElementById("modalDesc").textContent = d.mo_ta_chi_tiet || "Đang cập nhật mô tả chi tiết.";
+            const coordText = d.vi_do && d.kinh_do ? ` (${d.vi_do}, ${d.kinh_do})` : "";
+            document.getElementById("modalAddress").textContent = `${d.dia_chi_cu_the || provName}${coordText}`;
+            document.getElementById("modalExtra").textContent = `Thời gian tham quan gợi ý: ${d.thoi_gian_phut || "Tự do"}`;
+            document.getElementById("modalRelatedBox").classList.add("hidden");
+            document.getElementById("modalMapLink").href = d.vi_do && d.kinh_do
+                ? `https://www.google.com/maps?q=${d.vi_do},${d.kinh_do}`
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.ten_dia_diem} ${provName}`)}`;
+            openDetailModalShell();
+        }
+
+        function openDishDetail(id) {
+            const m = DB.dac_san_am_thuc.find(item => item.id_mon_an === id);
+            if (!m) return;
+            const provName = getProvinceName(m.id_tinh);
+            const img = resolveImageUrl(m.link_anh, FALLBACK_FOOD_IMGS, m.id_mon_an);
+            document.getElementById("modalImg").src = img;
+            document.getElementById("modalBadge").textContent = `Đặc sản ${provName}`;
+            document.getElementById("modalMeta1").textContent = `${m.nhom_phan_loai || "Đặc sản"} • ${m.vai_tro_bua_an || "Bữa chính"}`;
+            document.getElementById("modalPrice").textContent = m.gia_tham_khao || "Liên hệ";
+            document.getElementById("modalTitle").textContent = m.ten_mon;
+            document.getElementById("modalDesc").textContent = m.nguyen_lieu_mui_vi || "";
+            document.getElementById("modalAddress").textContent = `Đặc sản tỉnh ${provName}`;
+            document.getElementById("modalExtra").textContent = `Mùa thưởng thức: ${m.mua_thoi_diem || "Quanh năm"}`;
+
+            const links = DB.mon_an_quan_an.filter(l => l.id_mon_an === m.id_mon_an);
+            const relatedBox = document.getElementById("modalRelatedBox");
+            if (links.length) {
+                relatedBox.classList.remove("hidden");
+                document.getElementById("modalRelatedTitle").textContent = `Quán gợi ý thưởng thức (${links.length})`;
+                document.getElementById("modalRelatedList").innerHTML = links.map(l => {
+                    const q = DB.quan_an.find(x => x.id_quan_an === l.id_quan_an);
+                    if (!q) return "";
+                    const mapUrl = q.vi_do && q.kinh_do
+                        ? `https://www.google.com/maps?q=${q.vi_do},${q.kinh_do}`
+                        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${q.ten_quan} ${q.dia_chi_cu_the || ""}`)}`;
+                    return `
+                        <div class="p-3 rounded-xl bg-ocean-50/70 border border-ocean-100 flex items-center justify-between gap-3 text-xs">
+                            <div class="min-w-0">
+                                <div class="font-bold text-navy-900">${esc(q.ten_quan)}</div>
+                                <div class="text-slate-500 truncate">${esc(q.dia_chi_cu_the || provName)}</div>
+                            </div>
+                            <a href="${esc(mapUrl)}" target="_blank" rel="noopener" class="shrink-0 px-3 py-1.5 rounded-full bg-ocean-500 text-white font-bold hover:bg-navy-800 transition">Chỉ đường</a>
+                        </div>`;
+                }).join("");
+            } else {
+                relatedBox.classList.add("hidden");
+            }
+
+            document.getElementById("modalMapLink").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${m.ten_mon} ${provName}`)}`;
+            openDetailModalShell();
+        }
+
+        function openRestaurantDetail(id) {
+            const r = DB.quan_an.find(item => item.id_quan_an === id);
+            if (!r) return;
+            const restDishes = getRestaurantDishes(r.id_quan_an);
+            const primaryDish = restDishes[0]?.dish;
+            const provName = primaryDish ? getProvinceName(primaryDish.id_tinh) : "Miền Bắc";
+            const img = resolveImageUrl(r.link_anh || primaryDish?.link_anh, FALLBACK_FOOD_IMGS, r.id_quan_an);
+            document.getElementById("modalImg").src = img;
+            document.getElementById("modalBadge").textContent = provName;
+            document.getElementById("modalMeta1").textContent = `Phục vụ ${restDishes.length} đặc sản địa phương`;
+            document.getElementById("modalPrice").textContent = restDishes[0]?.mode || "Ăn tại chỗ";
+            document.getElementById("modalTitle").textContent = r.ten_quan;
+            document.getElementById("modalDesc").textContent = `Địa chỉ thưởng thức đặc sản bản địa tại ${provName}.`;
+            const coordText = r.vi_do && r.kinh_do ? ` (${r.vi_do}, ${r.kinh_do})` : "";
+            document.getElementById("modalAddress").textContent = `${r.dia_chi_cu_the || provName}${coordText}`;
+            document.getElementById("modalExtra").textContent = `Hình thức: ${restDishes[0]?.mode || "Ăn tại chỗ"}`;
+
+            const relatedBox = document.getElementById("modalRelatedBox");
+            if (restDishes.length) {
+                relatedBox.classList.remove("hidden");
+                document.getElementById("modalRelatedTitle").textContent = "Các món đặc sản tại quán";
+                document.getElementById("modalRelatedList").innerHTML = restDishes.map(x => `
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                        <span class="font-bold text-navy-900"><i class="fa-solid fa-bowl-rice text-ocean-500 mr-1.5"></i>${esc(x.dish.ten_mon)}</span>
+                        <span class="text-ocean-600 font-semibold">${esc(x.dish.gia_tham_khao || x.mode)}</span>
+                    </div>`).join("");
+            } else {
+                relatedBox.classList.add("hidden");
+            }
+
+            document.getElementById("modalMapLink").href = r.vi_do && r.kinh_do
+                ? `https://www.google.com/maps?q=${r.vi_do},${r.kinh_do}`
+                : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.ten_quan} ${r.dia_chi_cu_the || ""}`)}`;
+            openDetailModalShell();
+        }
+
+        function openDetailModalShell() {
+            const modal = document.getElementById("detailModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById("detailModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function toggleFavorite(uid, title, subtitle, img) {
+            const idx = state.favorites.findIndex(f => f.uid === uid);
+            if (idx > -1) {
+                state.favorites.splice(idx, 1);
+                showToast(`Đã bỏ lưu "${title}"`);
+            } else {
+                state.favorites.push({ uid, title, subtitle, img });
+                showToast(`Đã lưu "${title}" vào hành trình yêu thích`);
+            }
+            localStorage.setItem("viviet_favorites_v2", JSON.stringify(state.favorites));
+            updateFavBadge();
+            renderDestinationsSection();
+            renderFoodSection();
+        }
+
+        function updateFavBadge() {
+            document.getElementById("favCountBadge").textContent = state.favorites.length;
+        }
+
+        function openFavoritesModal() {
+            const container = document.getElementById("favListContainer");
+            if (state.favorites.length === 0) {
+                container.innerHTML = `<p class="text-center text-sm text-slate-500 py-8">Bạn chưa lưu điểm đến hoặc món ăn nào. Hãy nhấn vào biểu tượng trái tim trên thẻ để lưu nhé!</p>`;
+            } else {
+                container.innerHTML = state.favorites.map(f => `
+                    <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <img src="${esc(f.img)}" class="w-12 h-12 rounded-xl object-cover shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-navy-900 truncate">${esc(f.title)}</div>
+                                <div class="text-xs text-slate-500 truncate">${esc(f.subtitle)}</div>
+                            </div>
+                        </div>
+                        <button onclick="toggleFavorite('${esc(f.uid)}', '${esc(f.title)}', '', ''); openFavoritesModal();" class="text-xs text-red-500 hover:underline font-bold shrink-0 px-2">Xóa</button>
+                    </div>`).join("");
+            }
+            const modal = document.getElementById("favModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeFavoritesModal() {
+            const modal = document.getElementById("favModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function toggleFaq(num) {
+            document.getElementById(`faqBody${num}`).classList.toggle("hidden");
+            const icon = document.getElementById(`faqIcon${num}`);
+            icon.classList.toggle("fa-chevron-down");
+            icon.classList.toggle("fa-chevron-up");
+        }
+
+        document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+            document.getElementById("mobileMenu").classList.toggle("hidden");
+        });
+
+        document.getElementById("searchKeyword").addEventListener("keydown", (e) => {
+            if (e.key === "Enter") executeHeroSearch();
+        });
+
+        document.getElementById("detailModal").addEventListener("click", (e) => {
+            if (e.target.id === "detailModal") closeDetailModal();
+        });
+
+        document.getElementById("favModal").addEventListener("click", (e) => {
+            if (e.target.id === "favModal") closeFavoritesModal();
+        });
+
+        document.getElementById("tripPlannerForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const name = document.getElementById("planName").value.trim();
+            const prov = document.getElementById("planProvince").value;
+            showToast(`Cảm ơn ${name}! Chúng tôi đã ghi nhận yêu cầu lịch trình ${prov}.`);
+            e.target.reset();
+        });
+
+        function renderAll() {
+            updateFavBadge();
+            renderProvincePills();
+            renderDestinationsSection();
+            renderFoodSection();
+        }
+
+        loadDataFromServer();
+    </script>
+</body>
+</html>
