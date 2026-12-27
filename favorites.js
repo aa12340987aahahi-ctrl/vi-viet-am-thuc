@@ -473,8 +473,9 @@ async function submitComment(event, type, id) {
     }
 }
 
-/* ---------------- Trang cá nhân: Ảnh đại diện, Tên hiển thị & Ghi chú ---------------- */
+/* ---------------- Trang cá nhân: Ảnh bìa, Ảnh đại diện, Tên hiển thị & Ghi chú ---------------- */
 let profileDraftAvatar = undefined; // undefined = không đổi, null = xóa ảnh, string = data URL mới
+let profileDraftCover = undefined;  // undefined = không đổi, null = xóa ảnh bìa, string = data URL mới
 let profileEditOpen = false;
 let profileStatsCache = null;
 
@@ -497,6 +498,7 @@ async function openProfile(startEditing = false, fromNested = false) {
     }
     profileEditOpen = Boolean(startEditing);
     profileDraftAvatar = undefined;
+    profileDraftCover = undefined;
     hideModalFavorite();
 
     renderProfileModal(null);
@@ -584,7 +586,9 @@ async function openUserProfile(userId, fromNested = false) {
         document.getElementById('modal-title').textContent = `Trang cá nhân – ${shownName}`;
         document.getElementById('modal-body').innerHTML = `
             <div id="public-profile-view">
-                <div class="profile-cover"></div>
+                <div class="profile-cover ${u.cover_url ? 'has-cover' : ''}">
+                    ${u.cover_url ? `<img src="${esc(u.cover_url)}" alt="Ảnh bìa" class="profile-cover-img">` : ''}
+                </div>
                 <div class="profile-top-row">
                     <div class="profile-identity">
                         <div class="profile-avatar-box" style="cursor:default">${avatarInner}</div>
@@ -624,26 +628,34 @@ async function openUserProfile(userId, fromNested = false) {
 function toggleProfileEdit(open) {
     profileEditOpen = open;
     profileDraftAvatar = undefined;
+    profileDraftCover = undefined;
     renderProfileModal(profileStatsCache);
 }
 
 function triggerAvatarPicker() {
     if (!profileEditOpen) {
         profileEditOpen = true;
-        profileDraftAvatar = undefined;
         renderProfileModal(profileStatsCache);
     }
     setTimeout(() => document.getElementById('profile-avatar-input')?.click(), 30);
 }
 
-function compressAvatarImage(file) {
+function triggerCoverPicker() {
+    if (!profileEditOpen) {
+        profileEditOpen = true;
+        renderProfileModal(profileStatsCache);
+    }
+    setTimeout(() => document.getElementById('profile-cover-input')?.click(), 30);
+}
+
+function compressCroppedImage(file, targetW, targetH, quality = 0.85) {
     return new Promise((resolve, reject) => {
         if (!file || !/^image\/(jpeg|jpg|png|webp|gif)$/i.test(file.type)) {
             reject(new Error('Vui lòng chọn tệp ảnh JPG, PNG, WEBP hoặc GIF.'));
             return;
         }
-        if (file.size > 10 * 1024 * 1024) {
-            reject(new Error('Ảnh gốc quá lớn (tối đa 10MB).'));
+        if (file.size > 12 * 1024 * 1024) {
+            reject(new Error('Ảnh gốc quá lớn (tối đa 12MB).'));
             return;
         }
         const reader = new FileReader();
@@ -652,19 +664,24 @@ function compressAvatarImage(file) {
             const img = new Image();
             img.onerror = () => reject(new Error('Tệp ảnh bị lỗi hoặc không hợp lệ.'));
             img.onload = () => {
-                const size = 256;
                 const canvas = document.createElement('canvas');
-                canvas.width = size;
-                canvas.height = size;
+                canvas.width = targetW;
+                canvas.height = targetH;
                 const ctx = canvas.getContext('2d');
-                // Cắt vuông chính giữa ảnh
-                const minSide = Math.min(img.width, img.height);
-                const sx = (img.width - minSide) / 2;
-                const sy = (img.height - minSide) / 2;
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(0, 0, size, size);
-                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-                resolve(canvas.toDataURL('image/jpeg', 0.85));
+                const targetRatio = targetW / targetH;
+                const srcRatio = img.width / img.height;
+                let sx = 0, sy = 0, sw = img.width, sh = img.height;
+                if (srcRatio > targetRatio) {
+                    sw = img.height * targetRatio;
+                    sx = (img.width - sw) / 2;
+                } else {
+                    sh = img.width / targetRatio;
+                    sy = (img.height - sh) / 2;
+                }
+                ctx.fillStyle = '#072742';
+                ctx.fillRect(0, 0, targetW, targetH);
+                ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+                resolve(canvas.toDataURL('image/jpeg', quality));
             };
             img.src = reader.result;
         };
@@ -676,7 +693,7 @@ async function handleAvatarFileChange(input) {
     const file = input.files?.[0];
     if (!file) return;
     try {
-        const dataUrl = await compressAvatarImage(file);
+        const dataUrl = await compressCroppedImage(file, 256, 256, 0.85);
         profileDraftAvatar = dataUrl;
         const preview = document.getElementById('profile-avatar-preview');
         const bigAvatar = document.getElementById('profile-big-avatar');
@@ -686,7 +703,29 @@ async function handleAvatarFileChange(input) {
         }
         const removeBtn = document.getElementById('profile-remove-avatar-btn');
         if (removeBtn) removeBtn.hidden = false;
-        showToast('Đã chọn ảnh mới. Bấm "Lưu hồ sơ" để áp dụng.', 'success');
+        showToast('Đã chọn ảnh đại diện mới. Bấm "Lưu hồ sơ" để áp dụng.', 'success');
+    } catch (error) {
+        showToast(error.message, 'error');
+    }
+}
+
+async function handleCoverFileChange(input) {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+        const dataUrl = await compressCroppedImage(file, 960, 320, 0.84);
+        profileDraftCover = dataUrl;
+        const preview = document.getElementById('profile-cover-preview');
+        const coverBox = document.getElementById('profile-cover-box');
+        if (preview) preview.innerHTML = `<img src="${dataUrl}" alt="Xem trước ảnh bìa">`;
+        if (coverBox) {
+            coverBox.classList.add('has-cover');
+            coverBox.innerHTML = `<img src="${dataUrl}" alt="Ảnh bìa" class="profile-cover-img">
+                <button type="button" class="profile-cover-btn" onclick="triggerCoverPicker()"><i class="fa-solid fa-image"></i> Đổi ảnh bìa</button>`;
+        }
+        const removeBtn = document.getElementById('profile-remove-cover-btn');
+        if (removeBtn) removeBtn.hidden = false;
+        showToast('Đã chọn ảnh bìa mới. Bấm "Lưu hồ sơ" để áp dụng.', 'success');
     } catch (error) {
         showToast(error.message, 'error');
     }
@@ -706,6 +745,21 @@ function clearDraftAvatar() {
     if (removeBtn) removeBtn.hidden = true;
 }
 
+function clearDraftCover() {
+    profileDraftCover = null;
+    const preview = document.getElementById('profile-cover-preview');
+    const coverBox = document.getElementById('profile-cover-box');
+    if (preview) preview.innerHTML = '<span>Nền xanh mặc định</span>';
+    if (coverBox) {
+        coverBox.classList.remove('has-cover');
+        coverBox.innerHTML = `<button type="button" class="profile-cover-btn" onclick="triggerCoverPicker()"><i class="fa-solid fa-image"></i> Đổi ảnh bìa</button>`;
+    }
+    const input = document.getElementById('profile-cover-input');
+    if (input) input.value = '';
+    const removeBtn = document.getElementById('profile-remove-cover-btn');
+    if (removeBtn) removeBtn.hidden = true;
+}
+
 function updateBioCounter(el) {
     const counter = document.getElementById('profile-bio-counter');
     if (counter) counter.textContent = `${el.value.length}/300`;
@@ -718,6 +772,7 @@ async function saveProfileForm(event) {
     const submitBtn = document.getElementById('profile-save-btn');
     const payload = { display_name: displayName, bio };
     if (profileDraftAvatar !== undefined) payload.avatar_url = profileDraftAvatar;
+    if (profileDraftCover !== undefined) payload.cover_url = profileDraftCover;
 
     if (submitBtn) {
         submitBtn.disabled = true;
@@ -730,6 +785,7 @@ async function saveProfileForm(event) {
         });
         sessionStorage.setItem(USER_KEY, JSON.stringify(res.user));
         profileDraftAvatar = undefined;
+        profileDraftCover = undefined;
         profileEditOpen = false;
         window.updateMainHeaderAuth?.();
         renderProfileModal(profileStatsCache);
@@ -749,6 +805,7 @@ function renderProfileModal(stats) {
 
     const shownName = user.display_name || user.username;
     const activeAvatar = profileDraftAvatar !== undefined ? profileDraftAvatar : user.avatar_url;
+    const activeCover = profileDraftCover !== undefined ? profileDraftCover : user.cover_url;
     const avatarInner = activeAvatar
         ? `<img src="${esc(activeAvatar)}" alt="${esc(shownName)}">`
         : '<i class="fa-solid fa-user"></i>';
@@ -768,7 +825,22 @@ function renderProfileModal(stats) {
                 <span><i class="fa-solid fa-user-pen text-[#0066CC] mr-1.5"></i>Chỉnh sửa trang cá nhân</span>
                 <button type="button" class="text-xs text-slate-500 hover:text-slate-800 font-semibold" onclick="toggleProfileEdit(false)">Đóng</button>
             </div>
-            <div class="profile-upload-row">
+            <div>
+                <div class="text-xs font-bold text-slate-700 mb-1.5">Ảnh bìa trang cá nhân</div>
+                <div class="profile-cover-preview mb-2" id="profile-cover-preview">
+                    ${activeCover ? `<img src="${esc(activeCover)}" alt="Xem trước ảnh bìa">` : '<span>Nền xanh mặc định</span>'}
+                </div>
+                <input type="file" id="profile-cover-input" accept="image/jpeg,image/png,image/webp,image/gif" hidden onchange="handleCoverFileChange(this)">
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" class="admin-btn primary" onclick="document.getElementById('profile-cover-input').click()">
+                        <i class="fa-solid fa-image"></i> Tải ảnh bìa / Đổi ảnh bìa
+                    </button>
+                    <button type="button" id="profile-remove-cover-btn" class="admin-btn danger" ${activeCover ? '' : 'hidden'} onclick="clearDraftCover()">
+                        <i class="fa-solid fa-trash-can"></i> Gỡ ảnh bìa
+                    </button>
+                </div>
+            </div>
+            <div class="profile-upload-row pt-2 border-t border-slate-200">
                 <div class="profile-upload-preview" id="profile-avatar-preview">${avatarInner}</div>
                 <div class="flex-1 min-w-[180px]">
                     <div class="text-xs font-bold text-slate-700 mb-1.5">Ảnh đại diện</div>
@@ -781,7 +853,7 @@ function renderProfileModal(stats) {
                             <i class="fa-solid fa-trash-can"></i> Gỡ ảnh
                         </button>
                     </div>
-                    <div class="text-[11px] text-slate-400 mt-1">Hỗ trợ JPG, PNG, WEBP, GIF — tự động cắt vuông gọn đẹp.</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Hỗ trợ JPG, PNG, WEBP, GIF — tự động cắt gọn đẹp.</div>
                 </div>
             </div>
             <div>
@@ -828,7 +900,10 @@ function renderProfileModal(stats) {
     document.getElementById('modal-title').textContent = 'Trang cá nhân';
     document.getElementById('modal-body').innerHTML = `
         <div id="profile-view">
-            <div class="profile-cover"></div>
+            <div id="profile-cover-box" class="profile-cover ${activeCover ? 'has-cover' : ''}">
+                ${activeCover ? `<img src="${esc(activeCover)}" alt="Ảnh bìa" class="profile-cover-img">` : ''}
+                <button type="button" class="profile-cover-btn" onclick="triggerCoverPicker()"><i class="fa-solid fa-image"></i> Đổi ảnh bìa</button>
+            </div>
             <div class="profile-top-row">
                 <div class="profile-identity">
                     <button type="button" id="profile-big-avatar" class="profile-avatar-box" onclick="triggerAvatarPicker()" title="Bấm để đổi ảnh đại diện" aria-label="Đổi ảnh đại diện">
@@ -860,8 +935,9 @@ function renderProfileModal(stats) {
 
             <div class="mt-4 flex flex-wrap gap-2">
                 <button type="button" class="admin-btn ghost" onclick="openFavorites()"><i class="fa-solid fa-heart text-rose-500"></i>Xem danh sách yêu thích</button>
-                <button type="button" class="admin-btn ghost" onclick="triggerAvatarPicker()"><i class="fa-solid fa-camera text-[#0066CC]"></i>Đổi ảnh đại diện nhanh</button>
-                <button type="button" class="admin-btn ghost" onclick="copyUserProfileLink(${user.id})"><i class="fa-solid fa-link text-[#0066CC]"></i>Sao chép link trang cá nhân</button>
+                <button type="button" class="admin-btn ghost" onclick="triggerCoverPicker()"><i class="fa-solid fa-image text-[#0066CC]"></i>Đổi ảnh bìa</button>
+                <button type="button" class="admin-btn ghost" onclick="triggerAvatarPicker()"><i class="fa-solid fa-camera text-[#0066CC]"></i>Đổi ảnh đại diện</button>
+                <button type="button" class="admin-btn ghost" onclick="copyUserProfileLink(${user.id})"><i class="fa-solid fa-link text-[#0066CC]"></i>Sao chép link</button>
             </div>
             ${recentCommentsHtml}
         </div>`;

@@ -11,12 +11,12 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(cors());
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '2mb' }));
 // Không cho tải trực tiếp DB (chứa hash mật khẩu), source server, file bí mật...
 app.use((req, res, next) => {
     let p = req.path;
     try { p = decodeURIComponent(p); } catch (e) { return res.status(400).end(); }
-    if (/(^|\/)\./.test(p) || /^\/(server\.js|googleSheetSync\.js|render\.yaml|MO_WEB\.bat|package(-lock)?\.json|node_modules|_backup_original)(\/|$)/i.test(p) || /\.(sqlite|sql|db|tmp)$/i.test(p)) {
+    if (/(^|\/)\./.test(p) || /^\/(server\.js|googleSheetSync\.js|render\.yaml|MO_WEB\.bat|DAY_LEN_GITHUB\.bat|package(-lock)?\.json|node_modules|_backup_original)(\/|$)/i.test(p) || /\.(sqlite|sql|db|tmp)$/i.test(p)) {
         return res.status(404).end();
     }
     next();
@@ -155,7 +155,7 @@ function verifyToken(token) {
     }
 }
 
-const USER_PUBLIC_COLS = 'id, username, email, role, display_name, bio, avatar_url';
+const USER_PUBLIC_COLS = 'id, username, email, role, display_name, bio, avatar_url, cover_url';
 
 // Luôn đọc lại user từ DB để đổi vai trò / xoá tài khoản có hiệu lực ngay
 function authenticate(req, res, next) {
@@ -260,12 +260,14 @@ function ensureCoreTables() {
         role TEXT NOT NULL CHECK(role IN ('User', 'Admin')),
         display_name TEXT NULL,
         bio TEXT NULL,
-        avatar_url TEXT NULL
+        avatar_url TEXT NULL,
+        cover_url TEXT NULL
     )`);
     const userCols = queryAll('PRAGMA table_info(users)').map(c => c.name);
     if (!userCols.includes('display_name')) db.run('ALTER TABLE users ADD COLUMN display_name TEXT NULL');
     if (!userCols.includes('bio')) db.run('ALTER TABLE users ADD COLUMN bio TEXT NULL');
     if (!userCols.includes('avatar_url')) db.run('ALTER TABLE users ADD COLUMN avatar_url TEXT NULL');
+    if (!userCols.includes('cover_url')) db.run('ALTER TABLE users ADD COLUMN cover_url TEXT NULL');
     db.run(`CREATE TABLE IF NOT EXISTS favorites (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         user_id INTEGER NOT NULL,
@@ -856,6 +858,20 @@ app.put('/api/auth/profile', authenticate, (req, res) => {
         params.push(avatar);
     }
 
+    if ('cover_url' in body) {
+        const cover = body.cover_url === null || body.cover_url === '' ? null : String(body.cover_url).trim();
+        if (cover !== null) {
+            if (!/^data:image\/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(cover)) {
+                throw httpError(400, 'Định dạng ảnh bìa không hợp lệ (chỉ hỗ trợ JPG, PNG, WEBP, GIF).');
+            }
+            if (cover.length > 900000) {
+                throw httpError(400, 'Ảnh bìa sau khi nén vẫn quá lớn. Vui lòng chọn ảnh khác nhỏ hơn.');
+            }
+        }
+        updates.push('cover_url = ?');
+        params.push(cover);
+    }
+
     if (!updates.length) {
         throw httpError(400, 'Không có thông tin hồ sơ nào cần cập nhật.');
     }
@@ -889,7 +905,7 @@ app.get('/api/auth/profile-stats', authenticate, (req, res) => {
 // Trang cá nhân công khai của một người dùng bất kỳ (không lộ email / mật khẩu)
 app.get('/api/users/:id/profile', (req, res) => {
     const id = parseId(req.params.id);
-    const user = getOne('SELECT id, username, role, display_name, bio, avatar_url FROM users WHERE id = ?', [id]);
+    const user = getOne('SELECT id, username, role, display_name, bio, avatar_url, cover_url FROM users WHERE id = ?', [id]);
     if (!user) throw httpError(404, 'Không tìm thấy người dùng này.');
 
     const favoritesCount = getOne('SELECT COUNT(*) AS c FROM favorites WHERE user_id = ?', [id]).c;
