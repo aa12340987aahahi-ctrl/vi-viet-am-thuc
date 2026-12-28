@@ -850,13 +850,18 @@ function hashResetCode(email, code) {
         .digest('hex');
 }
 
-function isSmtpConfigured() {
-    return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+function isEmailServiceConfigured() {
+    return Boolean(
+        process.env.EMAIL_WEBHOOK_URL ||
+        process.env.BREVO_API_KEY ||
+        process.env.RESEND_API_KEY ||
+        (process.env.SMTP_USER && process.env.SMTP_PASS)
+    );
 }
 
 let cachedTransporter = null;
 function getMailTransporter() {
-    if (!isSmtpConfigured()) return null;
+    if (!process.env.SMTP_USER || !process.env.SMTP_PASS) return null;
     if (cachedTransporter) return cachedTransporter;
     const host = process.env.SMTP_HOST || 'smtp.gmail.com';
     const port = Number(process.env.SMTP_PORT || 465);
@@ -865,38 +870,110 @@ function getMailTransporter() {
         host,
         port,
         secure,
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
         auth: {
-            user: process.env.SMTP_USER,
-            pass: process.env.SMTP_PASS
+            user: String(process.env.SMTP_USER).trim(),
+            pass: String(process.env.SMTP_PASS).replace(/\s+/g, '')
         }
     });
     return cachedTransporter;
 }
 
+function buildResetEmailContent(displayName, code) {
+    const safeName = String(displayName || 'bạn').replace(/[<>&"]/g, '');
+    const subject = `[Vị Việt & Ẩm Thực] Mã xác nhận đặt lại mật khẩu: ${code}`;
+    const text = `Xin chào ${safeName},\n\nMã xác nhận đặt lại mật khẩu của bạn là: ${code}\nMã có hiệu lực trong 10 phút.\n\nNếu bạn không yêu cầu đổi mật khẩu, vui lòng bỏ qua email này.\n— Vị Việt & Ẩm Thực`;
+    const html = `
+        <div style="font-family:'Be Vietnam Pro',Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#f4f8fc;border-radius:16px">
+            <div style="background:#ffffff;border:1px solid #dbeafe;border-radius:14px;padding:28px">
+                <div style="font-size:20px;font-weight:800;color:#072742;margin-bottom:6px">Vị Việt <span style="color:#0066CC">&amp; Ẩm Thực</span></div>
+                <p style="color:#334155;font-size:14px;line-height:1.6;margin:12px 0">Xin chào <strong>${safeName}</strong>,</p>
+                <p style="color:#334155;font-size:14px;line-height:1.6;margin:0 0 18px">Bạn vừa yêu cầu lấy lại mật khẩu. Hãy nhập mã xác nhận 6 chữ số dưới đây trên trang web:</p>
+                <div style="text-align:center;margin:20px 0">
+                    <span style="display:inline-block;padding:14px 28px;border-radius:12px;background:#eff6ff;border:1px solid #93c5fd;color:#0052a3;font-size:30px;font-weight:800;letter-spacing:8px">${code}</span>
+                </div>
+                <p style="color:#64748b;font-size:12.5px;line-height:1.6;margin:16px 0 0">Mã có hiệu lực trong <strong>10 phút</strong> và chỉ dùng 1 lần. Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email này.</p>
+            </div>
+        </div>`;
+    return { subject, text, html };
+}
+
 async function sendPasswordResetEmail(toEmail, displayName, code) {
+    const { subject, text, html } = buildResetEmailContent(displayName, code);
+
+    // 1. Ưu tiên Google Apps Script Webhook (gửi bằng Gmail qua cổng HTTPS 443 — không bao giờ bị Render Free chặn!)
+    if (process.env.EMAIL_WEBHOOK_URL) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+        try {
+            const res = await fetch(process.env.EMAIL_WEBHOOK_URL.trim(), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    secret: process.env.EMAIL_WEBHOOK_SECRET || '',
+                    to: toEmail,
+                    subject,
+                    text,
+                    html
+                }),
+                signal: controller.signal
+            });
+            const raw = await res.text();
+            let parsed = null;
+            try { parsed = JSON.parse(raw); } catch (e) {}
+            if (!res.ok || (parsed && parsed.ok === false)) {
+                throw new Error(parsed?.error || `Webhook phản hồi lỗi ${res.status}`);
+            }
+            return { sent: true, provider: 'webhook' };
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    // 2. Brevo HTTP API (miễn phí 300 mail/ngày qua HTTPS 443)
+    if (process.env.BREVO_API_KEY) {
+        const senderEmail = process.env.SMTP_USER || process.env.MAIL_FROM || '';
+        const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'api-key': process.env.BREVO_API_KEY.trim()
+            },
+            body: JSON.stringify({
+                sender: { name: 'Vị Việt & Ẩm Thực', email: senderEmail },
+                to: [{ email: toEmail }],
+                subject,
+                htmlContent: html,
+                textContent: text
+            })
+        });
+        if (!res.ok) throw new Error(`Brevo API lỗi ${res.status}: ${await res.text()}`);
+        return { sent: true, provider: 'brevo' };
+    }
+
+    // 3. Resend HTTP API (qua HTTPS 443)
+    if (process.env.RESEND_API_KEY) {
+        const from = process.env.SMTP_FROM || 'Vị Việt & Ẩm Thực <onboarding@resend.dev>';
+        const res = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Authorization: `Bearer ${process.env.RESEND_API_KEY.trim()}`
+            },
+            body: JSON.stringify({ from, to: [toEmail], subject, html, text })
+        });
+        if (!res.ok) throw new Error(`Resend API lỗi ${res.status}: ${await res.text()}`);
+        return { sent: true, provider: 'resend' };
+    }
+
+    // 4. SMTP trực tiếp (chạy mượt ở localhost; lưu ý Render Free chặn cổng SMTP 25/465/587)
     const transporter = getMailTransporter();
     if (!transporter) return { sent: false };
     const from = process.env.SMTP_FROM || `"Vị Việt & Ẩm Thực" <${process.env.SMTP_USER}>`;
-    const safeName = String(displayName || 'bạn').replace(/[<>&"]/g, '');
-    await transporter.sendMail({
-        from,
-        to: toEmail,
-        subject: `[Vị Việt & Ẩm Thực] Mã xác nhận đặt lại mật khẩu: ${code}`,
-        text: `Xin chào ${safeName},\n\nMã xác nhận đặt lại mật khẩu của bạn là: ${code}\nMã có hiệu lực trong 10 phút.\n\nNếu bạn không yêu cầu đổi mật khẩu, vui lòng bỏ qua email này.\n— Vị Việt & Ẩm Thực`,
-        html: `
-            <div style="font-family:'Be Vietnam Pro',Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#f4f8fc;border-radius:16px">
-                <div style="background:#ffffff;border:1px solid #dbeafe;border-radius:14px;padding:28px">
-                    <div style="font-size:20px;font-weight:800;color:#072742;margin-bottom:6px">Vị Việt <span style="color:#0066CC">&amp; Ẩm Thực</span></div>
-                    <p style="color:#334155;font-size:14px;line-height:1.6;margin:12px 0">Xin chào <strong>${safeName}</strong>,</p>
-                    <p style="color:#334155;font-size:14px;line-height:1.6;margin:0 0 18px">Bạn vừa yêu cầu lấy lại mật khẩu. Hãy nhập mã xác nhận 6 chữ số dưới đây trên trang web:</p>
-                    <div style="text-align:center;margin:20px 0">
-                        <span style="display:inline-block;padding:14px 28px;border-radius:12px;background:#eff6ff;border:1px solid #93c5fd;color:#0052a3;font-size:30px;font-weight:800;letter-spacing:8px">${code}</span>
-                    </div>
-                    <p style="color:#64748b;font-size:12.5px;line-height:1.6;margin:16px 0 0">Mã có hiệu lực trong <strong>10 phút</strong> và chỉ dùng 1 lần. Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email này.</p>
-                </div>
-            </div>`
-    });
-    return { sent: true };
+    await transporter.sendMail({ from, to: toEmail, subject, text, html });
+    return { sent: true, provider: 'smtp' };
 }
 
 app.post('/api/auth/forgot-password', async (req, res) => {
@@ -929,7 +1006,7 @@ app.post('/api/auth/forgot-password', async (req, res) => {
 
         const user = getOne('SELECT id, username, email, display_name FROM users WHERE lower(email) = lower(?)', [email]);
         if (!user) {
-            if (isSmtpConfigured()) {
+            if (isEmailServiceConfigured()) {
                 return res.json({
                     message: 'Nếu email này đã được đăng ký, mã xác nhận 6 số đã được gửi tới hộp thư của bạn.',
                     emailSent: true,
@@ -951,7 +1028,7 @@ app.post('/api/auth/forgot-password', async (req, res) => {
             );
         });
 
-        if (isSmtpConfigured()) {
+        if (isEmailServiceConfigured()) {
             try {
                 await sendPasswordResetEmail(email, user.display_name || user.username, code);
                 return res.json({
@@ -961,7 +1038,10 @@ app.post('/api/auth/forgot-password', async (req, res) => {
                 });
             } catch (mailErr) {
                 console.error('Lỗi gửi email OTP:', mailErr);
-                return res.status(502).json({ error: 'Không thể gửi email xác nhận lúc này. Vui lòng kiểm tra cấu hình SMTP hoặc thử lại sau.' });
+                resetRequestTracker.delete(key);
+                return res.status(502).json({
+                    error: 'Gói Render Free chặn cổng SMTP (465/587). Hãy dùng EMAIL_WEBHOOK_URL (Google Apps Script) để gửi Gmail qua HTTPS.'
+                });
             }
         }
 

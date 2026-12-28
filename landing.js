@@ -187,11 +187,19 @@ async function submitAuth(event) {
     try {
         if (mode === 'forgot') {
             const email = document.getElementById('auth-email').value.trim();
-            const response = await fetch('/api/auth/forgot-password', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email })
-            });
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 16000);
+            let response;
+            try {
+                response = await fetch('/api/auth/forgot-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email }),
+                    signal: controller.signal
+                });
+            } finally {
+                clearTimeout(timer);
+            }
             const data = await response.json();
             if (!response.ok) {
                 errorBox.textContent = data.error || 'Không thể gửi mã xác nhận.';
