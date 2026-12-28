@@ -115,12 +115,23 @@
                     <label for="auth-email">Email <span id="login-email-label">hoặc tên đăng nhập</span></label>
                     <input id="auth-email" name="email" type="text" autocomplete="email" placeholder="vidu@email.com">
                 </div>
-                <div class="auth-field">
-                    <label for="auth-password">Mật khẩu</label>
+                <div id="otp-notice" class="auth-notice" hidden></div>
+                <div id="otp-field" class="auth-field" hidden>
+                    <div class="auth-label-row">
+                        <label for="auth-otp">Mã xác nhận (6 chữ số)</label>
+                        <button type="button" id="auth-resend-otp" class="auth-inline-link" onclick="resendResetOtp()">Gửi lại mã</button>
+                    </div>
+                    <input id="auth-otp" name="otp" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="Nhập 6 số từ email">
+                </div>
+                <div id="password-field" class="auth-field">
+                    <div class="auth-label-row">
+                        <label id="auth-password-label" for="auth-password">Mật khẩu</label>
+                        <button type="button" id="auth-forgot-link" class="auth-inline-link" onclick="openAuthModal('forgot')">Quên mật khẩu?</button>
+                    </div>
                     <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Tối thiểu 8 ký tự">
                 </div>
                 <div id="confirm-field" class="auth-field" hidden>
-                    <label for="auth-confirm">Nhập lại mật khẩu</label>
+                    <label id="auth-confirm-label" for="auth-confirm">Nhập lại mật khẩu</label>
                     <input id="auth-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu">
                 </div>
                 <p id="auth-error" class="auth-error" role="alert"></p>

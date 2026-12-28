@@ -259,6 +259,32 @@
 .auth-form { padding: 8px 24px 24px; }
 .auth-field { margin-top: 14px; }
 .auth-field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 700; color: #334155; }
+.auth-label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+.auth-label-row label { margin-bottom: 0; }
+.auth-inline-link { border: 0; background: none; padding: 0; color: var(--primary); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.auth-inline-link:hover { text-decoration: underline; }
+.auth-inline-link:disabled { color: #94A3B8; cursor: not-allowed; text-decoration: none; }
+.auth-notice {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    color: #072742;
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+.auth-notice strong.otp-demo-code {
+    display: inline-block;
+    margin: 4px 0 0;
+    padding: 3px 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    border: 1px dashed #0066CC;
+    color: #0052A3;
+    font-size: 16px;
+    letter-spacing: 4px;
+}
 .auth-field input {
     width: 100%; box-sizing: border-box; height: 46px;
     border: 1px solid #CBD5E1; border-radius: 10px; padding: 0 12px;

@@ -5,6 +5,7 @@ const path = require('path');
 const initSqlJs = require('sql.js');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 const { fetchGoogleSheetData, getConfiguredSheetId } = require('./googleSheetSync');
 
 const app = express();
@@ -318,6 +319,18 @@ function ensureCoreTables() {
         UNIQUE(user_id, signature)
     )`);
     db.run('CREATE INDEX IF NOT EXISTS idx_saved_itineraries_user ON saved_itineraries(user_id, id)');
+
+    db.run(`CREATE TABLE IF NOT EXISTS password_resets (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        email TEXT NOT NULL,
+        code_hash TEXT NOT NULL,
+        expires_at INTEGER NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0,
+        used INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    )`);
+    db.run('CREATE INDEX IF NOT EXISTS idx_password_resets_email ON password_resets(email, used, id)');
 }
 
 async function syncFromGoogleSheet() {
@@ -824,6 +837,223 @@ app.get('/api/auth/me', authenticate, (req, res) => {
     res.json({ user: req.user });
 });
 
+// ======================= QUÊN MẬT KHẨU & ĐẶT LẠI QUA MÃ EMAIL (OTP) =======================
+const RESET_TTL_MS = 10 * 60 * 1000; // 10 phút
+const RESET_MAX_ATTEMPTS = 5;
+const RESET_COOLDOWN_MS = 45 * 1000; // 45 giây giữa các lần gửi lại
+const resetRequestTracker = new Map();
+
+function hashResetCode(email, code) {
+    return crypto
+        .createHmac('sha256', AUTH_SECRET)
+        .update(`${String(email).toLowerCase()}|${String(code).trim()}`)
+        .digest('hex');
+}
+
+function isSmtpConfigured() {
+    return Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+}
+
+let cachedTransporter = null;
+function getMailTransporter() {
+    if (!isSmtpConfigured()) return null;
+    if (cachedTransporter) return cachedTransporter;
+    const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+    const port = Number(process.env.SMTP_PORT || 465);
+    const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === 'true' : port === 465;
+    cachedTransporter = nodemailer.createTransport({
+        host,
+        port,
+        secure,
+        auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASS
+        }
+    });
+    return cachedTransporter;
+}
+
+async function sendPasswordResetEmail(toEmail, displayName, code) {
+    const transporter = getMailTransporter();
+    if (!transporter) return { sent: false };
+    const from = process.env.SMTP_FROM || `"Vị Việt & Ẩm Thực" <${process.env.SMTP_USER}>`;
+    const safeName = String(displayName || 'bạn').replace(/[<>&"]/g, '');
+    await transporter.sendMail({
+        from,
+        to: toEmail,
+        subject: `[Vị Việt & Ẩm Thực] Mã xác nhận đặt lại mật khẩu: ${code}`,
+        text: `Xin chào ${safeName},\n\nMã xác nhận đặt lại mật khẩu của bạn là: ${code}\nMã có hiệu lực trong 10 phút.\n\nNếu bạn không yêu cầu đổi mật khẩu, vui lòng bỏ qua email này.\n— Vị Việt & Ẩm Thực`,
+        html: `
+            <div style="font-family:'Be Vietnam Pro',Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#f4f8fc;border-radius:16px">
+                <div style="background:#ffffff;border:1px solid #dbeafe;border-radius:14px;padding:28px">
+                    <div style="font-size:20px;font-weight:800;color:#072742;margin-bottom:6px">Vị Việt <span style="color:#0066CC">&amp; Ẩm Thực</span></div>
+                    <p style="color:#334155;font-size:14px;line-height:1.6;margin:12px 0">Xin chào <strong>${safeName}</strong>,</p>
+                    <p style="color:#334155;font-size:14px;line-height:1.6;margin:0 0 18px">Bạn vừa yêu cầu lấy lại mật khẩu. Hãy nhập mã xác nhận 6 chữ số dưới đây trên trang web:</p>
+                    <div style="text-align:center;margin:20px 0">
+                        <span style="display:inline-block;padding:14px 28px;border-radius:12px;background:#eff6ff;border:1px solid #93c5fd;color:#0052a3;font-size:30px;font-weight:800;letter-spacing:8px">${code}</span>
+                    </div>
+                    <p style="color:#64748b;font-size:12.5px;line-height:1.6;margin:16px 0 0">Mã có hiệu lực trong <strong>10 phút</strong> và chỉ dùng 1 lần. Nếu bạn không thực hiện yêu cầu này, hãy bỏ qua email này.</p>
+                </div>
+            </div>`
+    });
+    return { sent: true };
+}
+
+app.post('/api/auth/forgot-password', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ error: 'Vui lòng nhập địa chỉ email hợp lệ.' });
+        }
+
+        const now = Date.now();
+        const key = `${req.ip}|${email}`;
+        const prev = resetRequestTracker.get(key);
+        if (prev) {
+            if (now - prev.lastAt < RESET_COOLDOWN_MS) {
+                const waitSec = Math.ceil((RESET_COOLDOWN_MS - (now - prev.lastAt)) / 1000);
+                return res.status(429).json({ error: `Vui lòng đợi ${waitSec} giây trước khi yêu cầu gửi lại mã.` });
+            }
+            if (now - prev.firstAt < 15 * 60 * 1000 && prev.count >= 5) {
+                return res.status(429).json({ error: 'Bạn đã gửi yêu cầu quá nhiều lần. Vui lòng thử lại sau 15 phút.' });
+            }
+            if (now - prev.firstAt >= 15 * 60 * 1000) {
+                resetRequestTracker.set(key, { firstAt: now, lastAt: now, count: 1 });
+            } else {
+                prev.lastAt = now;
+                prev.count += 1;
+            }
+        } else {
+            resetRequestTracker.set(key, { firstAt: now, lastAt: now, count: 1 });
+        }
+
+        const user = getOne('SELECT id, username, email, display_name FROM users WHERE lower(email) = lower(?)', [email]);
+        if (!user) {
+            if (isSmtpConfigured()) {
+                return res.json({
+                    message: 'Nếu email này đã được đăng ký, mã xác nhận 6 số đã được gửi tới hộp thư của bạn.',
+                    emailSent: true,
+                    expiresInMinutes: 10
+                });
+            }
+            return res.status(404).json({ error: 'Không tìm thấy tài khoản nào đăng ký với email này.' });
+        }
+
+        const code = String(crypto.randomInt(100000, 1000000));
+        const codeHash = hashResetCode(email, code);
+        const expiresAt = now + RESET_TTL_MS;
+
+        runTx(() => {
+            db.run('UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0', [user.id]);
+            db.run(
+                'INSERT INTO password_resets (user_id, email, code_hash, expires_at) VALUES (?, ?, ?, ?)',
+                [user.id, email, codeHash, expiresAt]
+            );
+        });
+
+        if (isSmtpConfigured()) {
+            try {
+                await sendPasswordResetEmail(email, user.display_name || user.username, code);
+                return res.json({
+                    message: 'Đã gửi mã xác nhận 6 số tới email của bạn. Vui lòng kiểm tra Hộp thư đến (hoặc mục Spam).',
+                    emailSent: true,
+                    expiresInMinutes: 10
+                });
+            } catch (mailErr) {
+                console.error('Lỗi gửi email OTP:', mailErr);
+                return res.status(502).json({ error: 'Không thể gửi email xác nhận lúc này. Vui lòng kiểm tra cấu hình SMTP hoặc thử lại sau.' });
+            }
+        }
+
+        console.log(`[OTP Quên mật khẩu - Chế độ Demo] Email: ${email} | Mã: ${code} (hiệu lực 10 phút)`);
+        return res.json({
+            message: 'Máy chủ chưa cấu hình SMTP gửi mail thật nên đang hiển thị mã xác nhận ở chế độ dùng thử.',
+            emailSent: false,
+            demoMode: true,
+            demoCode: code,
+            expiresInMinutes: 10
+        });
+    } catch (error) {
+        console.error('Lỗi forgot-password:', error);
+        return res.status(500).json({ error: 'Không thể tạo mã xác nhận lúc này.' });
+    }
+});
+
+app.post('/api/auth/reset-password', async (req, res) => {
+    try {
+        const email = String(req.body.email || '').trim().toLowerCase();
+        const code = String(req.body.code || '').trim();
+        const newPassword = String(req.body.newPassword || '');
+        const confirmPassword = String(req.body.confirmPassword || '');
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ error: 'Email không hợp lệ.' });
+        }
+        if (!/^\d{6}$/.test(code)) {
+            return res.status(400).json({ error: 'Mã xác nhận phải gồm đúng 6 chữ số.' });
+        }
+        if (newPassword.length < 8) {
+            return res.status(400).json({ error: 'Mật khẩu mới phải có ít nhất 8 ký tự.' });
+        }
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({ error: 'Mật khẩu xác nhận không khớp.' });
+        }
+
+        const record = getOne(
+            'SELECT * FROM password_resets WHERE lower(email) = lower(?) AND used = 0 ORDER BY id DESC LIMIT 1',
+            [email]
+        );
+        if (!record) {
+            return res.status(400).json({ error: 'Mã xác nhận không tồn tại hoặc đã được sử dụng. Vui lòng yêu cầu mã mới.' });
+        }
+        if (Date.now() > Number(record.expires_at)) {
+            db.run('UPDATE password_resets SET used = 1 WHERE id = ?', [record.id]);
+            saveDatabase();
+            return res.status(400).json({ error: 'Mã xác nhận đã hết hạn (quá 10 phút). Vui lòng gửi lại mã mới.' });
+        }
+        if (Number(record.attempts) >= RESET_MAX_ATTEMPTS) {
+            db.run('UPDATE password_resets SET used = 1 WHERE id = ?', [record.id]);
+            saveDatabase();
+            return res.status(400).json({ error: 'Bạn đã nhập sai mã quá số lần cho phép. Vui lòng yêu cầu mã mới.' });
+        }
+
+        const expectedBuf = Buffer.from(record.code_hash, 'hex');
+        const actualBuf = Buffer.from(hashResetCode(email, code), 'hex');
+        const isMatch = expectedBuf.length === actualBuf.length && crypto.timingSafeEqual(expectedBuf, actualBuf);
+        if (!isMatch) {
+            const nextAttempts = Number(record.attempts) + 1;
+            const remain = Math.max(0, RESET_MAX_ATTEMPTS - nextAttempts);
+            db.run('UPDATE password_resets SET attempts = ?, used = ? WHERE id = ?', [nextAttempts, remain === 0 ? 1 : 0, record.id]);
+            saveDatabase();
+            return res.status(400).json({
+                error: remain > 0
+                    ? `Mã xác nhận không đúng (còn ${remain} lần thử).`
+                    : 'Bạn đã nhập sai quá 5 lần. Mã đã bị hủy, vui lòng yêu cầu mã mới.'
+            });
+        }
+
+        const user = getOne('SELECT id, username, email FROM users WHERE id = ?', [record.user_id]);
+        if (!user) {
+            return res.status(404).json({ error: 'Tài khoản không còn tồn tại.' });
+        }
+
+        const passwordHash = await bcrypt.hash(newPassword, 12);
+        runTx(() => {
+            db.run('UPDATE users SET password_hash = ? WHERE id = ?', [passwordHash, user.id]);
+            db.run('UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0', [user.id]);
+        });
+
+        // Xóa khóa đăng nhập sai (nếu có)
+        loginAttempts.delete(loginKey(req, user.email.toLowerCase()));
+        loginAttempts.delete(loginKey(req, user.username.toLowerCase()));
+
+        return res.json({ message: 'Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới.' });
+    } catch (error) {
+        console.error('Lỗi reset-password:', error);
+        return res.status(500).json({ error: 'Không thể đặt lại mật khẩu lúc này.' });
+    }
+});
+
 // Cập nhật hồ sơ cá nhân: ảnh đại diện, tên hiển thị và ghi chú đầu trang cá nhân
 app.put('/api/auth/profile', authenticate, (req, res) => {
     const body = req.body || {};
@@ -1266,6 +1496,7 @@ admin.delete('/users/:id', (req, res) => {
         db.run('DELETE FROM favorites WHERE user_id = ?', [id]);
         db.run('DELETE FROM comments WHERE user_id = ?', [id]);
         db.run('DELETE FROM saved_itineraries WHERE user_id = ?', [id]);
+        db.run('DELETE FROM password_resets WHERE user_id = ?', [id]);
         db.run('DELETE FROM users WHERE id = ?', [id]);
     });
     res.json({ message: 'Đã xoá người dùng.' });
